@@ -326,7 +326,11 @@
     });
 
     confirmResetBtn.addEventListener('click', async () => {
-      await fetch('/api/reset', { method: 'POST' });
+      const res = await fetch('/api/reset', { method: 'POST' });
+      if (res.status === 401) {
+        window.location.href = '/admin/login';
+        return;
+      }
       confirmReset.classList.remove('active');
       resetTriggerBtn.style.display = 'inline-flex';
     });

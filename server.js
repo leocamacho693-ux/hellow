@@ -11,6 +11,12 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 const DATA_DIR = path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'attendance.json');
 
+const ADMIN_USER = process.env.ADMIN_USER || 'admin';
+const ADMIN_PASS = process.env.ADMIN_PASS || 'HelloWorld2026';
+const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+const SESSION_COOKIE = 'hwc_admin_session';
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+
 const EVENT_INFO = {
   title: 'Hello World;',
   subtitle: 'Cup 2026',
@@ -74,10 +80,90 @@ function persistState() {
   return writeChain;
 }
 
-function getSnapshot() {
+function sha256Buffer(value) {
+  return crypto.createHash('sha256').update(String(value ?? ''), 'utf8').digest();
+}
+
+function safeEqual(a, b) {
+  return crypto.timingSafeEqual(sha256Buffer(a), sha256Buffer(b));
+}
+
+function parseCookies(req) {
+  const header = req.headers.cookie || '';
+  const out = {};
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    if (key) out[key] = decodeURIComponent(val);
+  }
+  return out;
+}
+
+function createSessionToken(username) {
+  const payload = Buffer.from(
+    JSON.stringify({ u: username, exp: Date.now() + SESSION_TTL_MS }),
+    'utf8'
+  ).toString('base64url');
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function getAdminSession(req) {
+  const cookies = parseCookies(req);
+  const raw = cookies[SESSION_COOKIE];
+  if (!raw || typeof raw !== 'string') return null;
+  const parts = raw.split('.');
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  const expectedSig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  if (!safeEqual(sig, expectedSig)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!parsed || typeof parsed.exp !== 'number' || Date.now() > parsed.exp) return null;
+    return { username: String(parsed.u || ADMIN_USER) };
+  } catch {
+    return null;
+  }
+}
+
+function requireAdmin(req, res) {
+  const session = getAdminSession(req);
+  if (!session) {
+    sendJson(res, 401, { error: 'Sesión de administrador requerida' });
+    return null;
+  }
+  return session;
+}
+
+function stripPrivateAttendee(a) {
+  if (!a) return a;
+  const { phone, token, ...rest } = a;
+  return rest;
+}
+
+function sanitizePayloadForPublic(payload) {
+  if (!payload || typeof payload !== 'object') return payload;
+  const out = { ...payload };
+  if (Array.isArray(out.attendees)) out.attendees = out.attendees.map(stripPrivateAttendee);
+  if (out.latest) out.latest = stripPrivateAttendee(out.latest);
+  if (out.attendee) out.attendee = stripPrivateAttendee(out.attendee);
+  if (Array.isArray(out.winners)) out.winners = out.winners.map(stripPrivateAttendee);
+  if (out.winner) out.winner = stripPrivateAttendee(out.winner);
+  if (out.activeRaffle && out.activeRaffle.winner) {
+    out.activeRaffle = {
+      ...out.activeRaffle,
+      winner: stripPrivateAttendee(out.activeRaffle.winner),
+    };
+  }
+  return out;
+}
+
+function getSnapshot(isAdmin = true) {
   const attendees = state.attendees;
   const winners = state.winners;
-  return {
+  const snap = {
     event: EVENT_INFO,
     total: attendees.length,
     latest: attendees.length > 0 ? attendees[attendees.length - 1] : null,
@@ -85,15 +171,17 @@ function getSnapshot() {
     winners,
     activeRaffle,
   };
+  return isAdmin ? snap : sanitizePayloadForPublic(snap);
 }
 
 function broadcastSSE(eventName, payload) {
-  const data = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
-  for (const res of sseClients) {
+  const adminFrame = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
+  const publicFrame = `event: ${eventName}\ndata: ${JSON.stringify(sanitizePayloadForPublic(payload))}\n\n`;
+  for (const client of sseClients) {
     try {
-      res.write(data);
+      client.res.write(client.isAdmin ? adminFrame : publicFrame);
     } catch {
-      sseClients.delete(res);
+      sseClients.delete(client);
     }
   }
 }
@@ -215,7 +303,21 @@ const server = http.createServer(async (req, res) => {
     serveStatic(res, path.join(PUBLIC_DIR, 'scan.html'));
     return;
   }
-  if (req.method === 'GET' && (pathname === '/admin' || pathname === '/admin/')) {
+  if (req.method === 'GET' && (pathname === '/admin/login' || pathname === '/admin/login/' || pathname === '/admin-login.html')) {
+    if (getAdminSession(req)) {
+      res.writeHead(302, { Location: '/admin' });
+      res.end();
+      return;
+    }
+    serveStatic(res, path.join(PUBLIC_DIR, 'admin-login.html'));
+    return;
+  }
+  if (req.method === 'GET' && (pathname === '/admin' || pathname === '/admin/' || pathname === '/admin.html')) {
+    if (!getAdminSession(req)) {
+      res.writeHead(302, { Location: '/admin/login' });
+      res.end();
+      return;
+    }
     serveStatic(res, path.join(PUBLIC_DIR, 'admin.html'));
     return;
   }
@@ -224,8 +326,46 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.method === 'POST' && pathname === '/api/admin/login') {
+    try {
+      const body = await readJsonBody(req);
+      const username = typeof body.username === 'string' ? body.username.trim() : '';
+      const password = typeof body.password === 'string' ? body.password : '';
+      if (!safeEqual(username, ADMIN_USER) || !safeEqual(password, ADMIN_PASS)) {
+        sendJson(res, 401, { error: 'Usuario o contraseña incorrectos.' });
+        return;
+      }
+      const token = createSessionToken(username);
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Set-Cookie': `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`,
+      });
+      res.end(JSON.stringify({ ok: true, username }));
+    } catch (err) {
+      sendJson(res, 400, { error: err.message });
+    }
+    return;
+  }
+
+  if (req.method === 'POST' && pathname === '/api/admin/logout') {
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Set-Cookie': `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`,
+    });
+    res.end(JSON.stringify({ ok: true }));
+    return;
+  }
+
+  if (req.method === 'GET' && pathname === '/api/admin/me') {
+    const session = getAdminSession(req);
+    sendJson(res, 200, { authenticated: Boolean(session), username: session ? session.username : null });
+    return;
+  }
+
   if (req.method === 'GET' && pathname === '/api/state') {
-    sendJson(res, 200, getSnapshot());
+    sendJson(res, 200, getSnapshot(Boolean(getAdminSession(req))));
     return;
   }
 
@@ -271,16 +411,18 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'GET' && pathname === '/api/events') {
+    const isAdmin = Boolean(getAdminSession(req));
     res.writeHead(200, {
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-cache, no-transform',
       Connection: 'keep-alive',
       'X-Accel-Buffering': 'no',
     });
-    res.write(`event: init\ndata: ${JSON.stringify(getSnapshot())}\n\n`);
-    sseClients.add(res);
+    res.write(`event: init\ndata: ${JSON.stringify(getSnapshot(isAdmin))}\n\n`);
+    const client = { res, isAdmin };
+    sseClients.add(client);
     req.on('close', () => {
-      sseClients.delete(res);
+      sseClients.delete(client);
     });
     return;
   }
@@ -294,6 +436,10 @@ const server = http.createServer(async (req, res) => {
       const cleanName = typeof body.name === 'string' ? body.name.trim().slice(0, 80) : '';
       const source = typeof body.source === 'string' ? body.source.slice(0, 32) : 'qr';
       const clientToken = typeof body.token === 'string' ? body.token.trim().slice(0, 64) : '';
+
+      if (source === 'admin' && !requireAdmin(req, res)) {
+        return;
+      }
 
       if (clientToken) {
         const existing = state.attendees.find((a) => a.token === clientToken);
@@ -364,8 +510,10 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 404, { error: 'Asistente no encontrado' });
         return;
       }
-      if (typeof body.token === 'string' && attendee.token && body.token !== attendee.token) {
-        sendJson(res, 403, { error: 'Token inválido' });
+      const isAdmin = Boolean(getAdminSession(req));
+      const hasValidToken = typeof body.token === 'string' && attendee.token && body.token === attendee.token;
+      if (!isAdmin && !hasValidToken) {
+        sendJson(res, 401, { error: 'No autorizado' });
         return;
       }
       if (typeof body.firstName === 'string') {
@@ -400,6 +548,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'DELETE' && pathname.startsWith('/api/attendee/')) {
+    if (!requireAdmin(req, res)) return;
     const numStr = pathname.slice('/api/attendee/'.length);
     const num = Number.parseInt(numStr, 10);
     if (!Number.isFinite(num)) {
@@ -421,6 +570,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'POST' && pathname === '/api/raffle') {
+    if (!requireAdmin(req, res)) return;
     try {
       const body = await readJsonBody(req);
       const excludePrevious = body.excludePrevious !== false;
@@ -513,6 +663,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'POST' && pathname === '/api/raffle/dismiss') {
+    if (!requireAdmin(req, res)) return;
     if (activeRaffleTimer) {
       clearTimeout(activeRaffleTimer);
       activeRaffleTimer = null;
@@ -524,6 +675,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'POST' && pathname === '/api/raffle/clear') {
+    if (!requireAdmin(req, res)) return;
     if (activeRaffleTimer) {
       clearTimeout(activeRaffleTimer);
       activeRaffleTimer = null;
@@ -539,6 +691,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'POST' && pathname === '/api/reset') {
+    if (!requireAdmin(req, res)) return;
     if (activeRaffleTimer) {
       clearTimeout(activeRaffleTimer);
       activeRaffleTimer = null;
@@ -554,6 +707,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'GET' && pathname === '/api/export.csv') {
+    if (!requireAdmin(req, res)) return;
     const header = 'Numero,Etiqueta,Nombre,Apellido,Telefono,Hora,Origen\n';
     const rows = state.attendees
       .map((a) =>
@@ -587,11 +741,11 @@ const server = http.createServer(async (req, res) => {
 });
 
 setInterval(() => {
-  for (const res of sseClients) {
+  for (const client of sseClients) {
     try {
-      res.write(': heartbeat\n\n');
+      client.res.write(': heartbeat\n\n');
     } catch {
-      sseClients.delete(res);
+      sseClients.delete(client);
     }
   }
 }, 20000).unref();

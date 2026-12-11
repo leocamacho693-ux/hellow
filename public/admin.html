@@ -433,6 +433,7 @@
         <a class="btn btn-ghost btn-sm" href="/pantalla" target="_blank" rel="noopener">Pantalla En Vivo</a>
         <a class="btn btn-ghost btn-sm" href="/api/export.csv">Exportar CSV</a>
         <a class="btn btn-ghost btn-sm" href="/">Inicio</a>
+        <button class="btn btn-danger btn-sm" id="logoutBtn" type="button">Cerrar sesión</button>
       </div>
     </header>
 
@@ -539,6 +540,7 @@
   <script>
     const ssePill = document.getElementById('ssePill');
     const soundBtn = document.getElementById('soundBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
     const kpiTotal = document.getElementById('kpiTotal');
     const kpiEligible = document.getElementById('kpiEligible');
     const kpiWinners = document.getElementById('kpiWinners');
@@ -865,6 +867,11 @@
     soundBtn.addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       soundBtn.textContent = soundEnabled ? 'Sonido: ON' : 'Sonido: OFF';
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+      await fetch('/api/admin/logout', { method: 'POST' });
+      window.location.href = '/admin/login';
     });
 
     searchInput.addEventListener('input', renderRoster);

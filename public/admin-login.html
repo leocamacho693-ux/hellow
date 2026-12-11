@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso Administrador — Hello World; Cup 2026</title>
+  <link rel="stylesheet" href="/styles/shared.css">
+  <style>
+    .login-wrap {
+      min-height: 100vh;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 1.5rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .login-card {
+      padding: 2rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.15rem;
+      text-align: center;
+      border-color: rgba(82, 197, 230, 0.38);
+    }
+
+    .login-mascot {
+      width: 105px;
+      height: auto;
+    }
+
+    .login-form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      text-align: left;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-group label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .password-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 0.8rem 0.95rem;
+      border-radius: 12px;
+      border: 1px solid rgba(82, 197, 230, 0.32);
+      background: rgba(5, 16, 41, 0.88);
+      color: var(--text-white);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--cyan-bright);
+      box-shadow: 0 0 0 3px rgba(82, 197, 230, 0.16);
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 0.95rem 1.2rem;
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 0.25rem;
+    }
+
+    .login-error {
+      font-size: 0.88rem;
+      color: #fca5a5;
+      text-align: center;
+      min-height: 1.15em;
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell login-wrap">
+    <section class="glass-card login-card">
+      <span class="mono-tag">&gt; acceso_administrador</span>
+
+      <div class="brand-lockup" style="align-items: center;">
+        <h1 class="brand-title" style="font-size: 2rem;">
+          Hello World<span class="semicolon">;</span> Cup <span class="year">2026</span>
+        </h1>
+        <p style="color: var(--text-soft); font-size: 0.92rem;">
+          Ingresa tus credenciales para ver los inscritos y realizar el sorteo
+        </p>
+      </div>
+
+      <img src="/assets/capybara.png" alt="Mascota Hello World Cup 2026" class="mascot-float login-mascot">
+
+      <form class="login-form" id="loginForm">
+        <div class="field-group">
+          <label for="usernameInput">Usuario</label>
+          <input id="usernameInput" class="field-input" type="text" required autocomplete="username" placeholder="Usuario">
+        </div>
+
+        <div class="field-group">
+          <label for="passwordInput">Contraseña</label>
+          <div class="password-row">
+            <input id="passwordInput" class="field-input" type="password" required autocomplete="current-password" placeholder="Contraseña">
+            <button class="btn btn-ghost" id="togglePassBtn" type="button" style="white-space: nowrap;">Ver</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary login-btn" id="submitBtn" type="submit">Entrar al Panel</button>
+        <div class="login-error" id="errorMsg"></div>
+      </form>
+
+      <a href="/" class="btn btn-ghost" style="width: 100%; font-size: 0.88rem;">Volver al inicio</a>
+    </section>
+  </main>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const usernameInput = document.getElementById('usernameInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const togglePassBtn = document.getElementById('togglePassBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const errorMsg = document.getElementById('errorMsg');
+
+    togglePassBtn.addEventListener('click', () => {
+      const hidden = passwordInput.type === 'password';
+      passwordInput.type = hidden ? 'text' : 'password';
+      togglePassBtn.textContent = hidden ? 'Ocultar' : 'Ver';
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorMsg.textContent = '';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Verificando...';
+
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: usernameInput.value.trim(),
+            password: passwordInput.value,
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          window.location.href = '/admin';
+          return;
+        }
+        errorMsg.textContent = data.error || 'Usuario o contraseña incorrectos.';
+      } catch {
+        errorMsg.textContent = 'Error de conexión con el servidor.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Entrar al Panel';
+      }
+    });
+  </script>
+</body>
+</html>
