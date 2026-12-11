@@ -631,9 +631,12 @@ async function handleRequest(req, res) {
 
       const rawState = await store.getState();
       const winnerNums = new Set(rawState.winners.map((w) => w.number));
+      const namedAttendees = rawState.attendees.filter((a) =>
+        Boolean([a.firstName, a.lastName].filter(Boolean).join(' ') || a.name)
+      );
       const pool = excludePrevious
-        ? rawState.attendees.filter((a) => !winnerNums.has(a.number))
-        : rawState.attendees;
+        ? namedAttendees.filter((a) => !winnerNums.has(a.number))
+        : namedAttendees;
 
       if (pool.length === 0) {
         sendJson(res, 400, {

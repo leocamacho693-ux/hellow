@@ -240,7 +240,7 @@
       </div>
 
       <div class="actions-row">
-        <button class="btn btn-primary" id="simulateBtn" type="button">+1 Simular Escaneo</button>
+        <a class="btn btn-primary" href="/admin" target="_blank" rel="noopener">Ir al Panel Admin</a>
         <a class="btn btn-ghost" href="/api/export.csv">Exportar CSV</a>
         <button class="btn btn-danger" id="resetTriggerBtn" type="button">Reiniciar Lista</button>
         <div class="confirm-inline" id="confirmReset">
@@ -267,7 +267,6 @@
     const latestEl = document.getElementById('latestLabel');
     const sseStatusEl = document.getElementById('sseStatus');
     const lanUrlEl = document.getElementById('lanUrl');
-    const simulateBtn = document.getElementById('simulateBtn');
     const resetTriggerBtn = document.getElementById('resetTriggerBtn');
     const confirmReset = document.getElementById('confirmReset');
     const confirmResetBtn = document.getElementById('confirmResetBtn');
@@ -300,19 +299,6 @@
         onReset: renderSnapshot,
       });
     }
-
-    simulateBtn.addEventListener('click', async () => {
-      simulateBtn.disabled = true;
-      try {
-        await fetch('/api/checkin', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ source: 'simulador' }),
-        });
-      } finally {
-        simulateBtn.disabled = false;
-      }
-    });
 
     resetTriggerBtn.addEventListener('click', () => {
       resetTriggerBtn.style.display = 'none';
