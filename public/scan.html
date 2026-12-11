@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro de Asistencia — Hello World; Cup 2026</title>
+  <link rel="stylesheet" href="/styles/shared.css">
+  <style>
+    .scan-wrap {
+      min-height: 100vh;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 1.5rem 1.2rem 2.2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.25rem;
+    }
+
+    .ticket-card {
+      padding: 1.8rem 1.45rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      border-color: rgba(82, 197, 230, 0.4);
+    }
+
+    .scan-mascot {
+      width: 112px;
+      height: auto;
+    }
+
+    .confirm-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.42rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(82, 197, 230, 0.14);
+      border: 1px solid rgba(82, 197, 230, 0.38);
+      color: var(--cyan-bright);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .confirm-pill.done {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.38);
+      color: #86efac;
+    }
+
+    .reg-form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      text-align: left;
+      margin-top: 0.25rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field-group label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 0.82rem 0.95rem;
+      border-radius: 12px;
+      border: 1px solid rgba(82, 197, 230, 0.32);
+      background: rgba(5, 16, 41, 0.88);
+      color: var(--text-white);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--cyan-bright);
+      box-shadow: 0 0 0 3px rgba(82, 197, 230, 0.16);
+    }
+
+    .btn-register-big {
+      width: 100%;
+      margin-top: 0.35rem;
+      padding: 1.15rem 1.4rem;
+      font-size: 1.18rem;
+      font-weight: 900;
+      border-radius: 16px;
+    }
+
+    .form-error {
+      font-size: 0.88rem;
+      color: #fca5a5;
+      text-align: center;
+      min-height: 1.1em;
+    }
+
+    .assigned-badge {
+      width: 100%;
+      padding: 1.4rem 1rem;
+      border-radius: 20px;
+      background: linear-gradient(155deg, rgba(82, 197, 230, 0.16), rgba(226, 149, 71, 0.12));
+      border: 1.5px solid rgba(82, 197, 230, 0.38);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .assigned-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .assigned-number {
+      font-size: clamp(2.2rem, 9vw, 3.1rem);
+      font-weight: 900;
+      color: var(--text-white);
+      line-height: 1.05;
+    }
+
+    .assigned-number span {
+      color: var(--amber-bright);
+    }
+
+    .assigned-details {
+      margin-top: 0.35rem;
+      font-size: 1rem;
+      color: var(--text-white);
+      font-weight: 700;
+    }
+
+    .assigned-phone {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: var(--cyan-bright);
+    }
+
+    .assigned-time {
+      margin-top: 0.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell scan-wrap">
+    <section class="glass-card ticket-card">
+      <span class="mono-tag">&gt; registro_asistencia</span>
+
+      <div class="brand-lockup" style="align-items: center;">
+        <h1 class="brand-title" style="font-size: 2.05rem;">
+          Hello World<span class="semicolon">;</span> Cup <span class="year">2026</span>
+        </h1>
+        <div class="brand-meta" style="justify-content: center; font-size: 0.88rem;">
+          <span class="date">Viernes 11 de diciembre</span>
+          <span class="place">San Cristóbal, Táchira</span>
+        </div>
+      </div>
+
+      <img src="/assets/capybara.png" alt="Mascota Hello World Cup 2026" class="mascot-float scan-mascot">
+
+      <div class="confirm-pill" id="statusPill">Verificando...</div>
+
+      <form class="reg-form hidden" id="regForm">
+        <div class="field-group">
+          <label for="firstNameInput">Nombre</label>
+          <input id="firstNameInput" class="field-input" type="text" maxlength="50" required placeholder="Ej. María" autocomplete="given-name">
+        </div>
+        <div class="field-group">
+          <label for="lastNameInput">Apellido</label>
+          <input id="lastNameInput" class="field-input" type="text" maxlength="50" required placeholder="Ej. Pérez" autocomplete="family-name">
+        </div>
+        <div class="field-group">
+          <label for="phoneInput">Teléfono</label>
+          <input id="phoneInput" class="field-input" type="tel" maxlength="30" required placeholder="Ej. 0414-1234567" autocomplete="tel">
+        </div>
+        <button class="btn btn-primary btn-register-big" id="registerBtn" type="submit">Registrar</button>
+        <div class="form-error" id="formError"></div>
+      </form>
+
+      <div class="assigned-badge hidden" id="passCard">
+        <div class="assigned-kicker">Tu pase de asistencia</div>
+        <div class="assigned-number" id="assignedNumber">...</div>
+        <div class="assigned-details" id="assignedDetails"></div>
+        <div class="assigned-phone" id="assignedPhone"></div>
+        <div class="assigned-time" id="assignedTime"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const TOKEN_KEY = 'hwc2026_checkin_token';
+
+    const statusPill = document.getElementById('statusPill');
+    const regForm = document.getElementById('regForm');
+    const firstNameInput = document.getElementById('firstNameInput');
+    const lastNameInput = document.getElementById('lastNameInput');
+    const phoneInput = document.getElementById('phoneInput');
+    const registerBtn = document.getElementById('registerBtn');
+    const formError = document.getElementById('formError');
+
+    const passCard = document.getElementById('passCard');
+    const assignedNumber = document.getElementById('assignedNumber');
+    const assignedDetails = document.getElementById('assignedDetails');
+    const assignedPhone = document.getElementById('assignedPhone');
+    const assignedTime = document.getElementById('assignedTime');
+
+    function getOrCreateToken() {
+      let token = localStorage.getItem(TOKEN_KEY);
+      if (!token) {
+        token = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+        localStorage.setItem(TOKEN_KEY, token);
+      }
+      return token;
+    }
+
+    function showPass(attendee) {
+      regForm.classList.add('hidden');
+      passCard.classList.remove('hidden');
+      statusPill.classList.add('done');
+      statusPill.textContent = '¡Asistencia registrada!';
+      assignedNumber.innerHTML = `Asistente <span>#${attendee.number}</span>`;
+
+      const fullName = [attendee.firstName, attendee.lastName].filter(Boolean).join(' ') || attendee.name || '';
+      assignedDetails.textContent = fullName;
+      assignedPhone.textContent = attendee.phone ? `Tel: ${attendee.phone}` : '';
+
+      const formatted = new Date(attendee.checkedInAt).toLocaleTimeString('es-VE', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+      assignedTime.textContent = `Hora de ingreso: ${formatted}`;
+    }
+
+    function showForm() {
+      passCard.classList.add('hidden');
+      regForm.classList.remove('hidden');
+      statusPill.classList.remove('done');
+      statusPill.textContent = 'Completa tus datos para registrarte';
+    }
+
+    async function init() {
+      const existingToken = localStorage.getItem(TOKEN_KEY);
+      if (!existingToken) {
+        showForm();
+        return;
+      }
+      try {
+        const res = await fetch(`/api/attendee-by-token?token=${encodeURIComponent(existingToken)}`);
+        const data = await res.json();
+        if (data.attendee) {
+          showPass(data.attendee);
+        } else {
+          showForm();
+        }
+      } catch {
+        showForm();
+      }
+    }
+
+    regForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formError.textContent = '';
+
+      const firstName = firstNameInput.value.trim();
+      const lastName = lastNameInput.value.trim();
+      const phone = phoneInput.value.trim();
+
+      if (!firstName || !lastName || !phone) {
+        formError.textContent = 'Completa tu nombre, apellido y teléfono.';
+        return;
+      }
+
+      registerBtn.disabled = true;
+      registerBtn.textContent = 'Guardando...';
+      const token = getOrCreateToken();
+
+      try {
+        const res = await fetch('/api/checkin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            firstName,
+            lastName,
+            phone,
+            token,
+            source: 'qr-movil',
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && data.attendee) {
+          localStorage.setItem(TOKEN_KEY, data.attendee.token);
+          showPass(data.attendee);
+        } else {
+          formError.textContent = data.error || 'No se pudo completar el registro.';
+        }
+      } catch {
+        formError.textContent = 'Error de conexión con el servidor.';
+      } finally {
+        registerBtn.disabled = false;
+        registerBtn.textContent = 'Registrar';
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>

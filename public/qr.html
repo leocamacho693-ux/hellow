@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Asistencia — Hello World; Cup 2026</title>
+  <link rel="stylesheet" href="/styles/shared.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .qr-page {
+      flex: 1;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-rows: 1fr;
+      gap: 1.25rem 2.5rem;
+      align-items: center;
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      align-items: flex-start;
+    }
+
+    .asistencia-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.55rem 1.2rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(82, 197, 230, 0.2), rgba(226, 149, 71, 0.16));
+      border: 1px solid rgba(82, 197, 230, 0.45);
+      font-size: clamp(1rem, 1.8vw, 1.35rem);
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cyan-bright);
+    }
+
+    .qr-hero-title {
+      font-size: clamp(2.8rem, 5.4vw, 4.8rem);
+      line-height: 0.98;
+    }
+
+    .qr-event-meta {
+      font-size: clamp(1.05rem, 1.8vw, 1.4rem);
+      gap: 0.45rem 1.2rem;
+    }
+
+    .instruction-card {
+      padding: 1.15rem 1.35rem;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      border-color: var(--card-border-amber);
+    }
+
+    .instruction-card img {
+      width: 108px;
+      height: auto;
+      flex-shrink: 0;
+    }
+
+    .instruction-text h2 {
+      font-size: 1.25rem;
+      margin-bottom: 0.3rem;
+      color: var(--text-white);
+    }
+
+    .instruction-text p {
+      color: var(--text-soft);
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+
+    .live-counter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.7rem 1.2rem;
+      border-radius: 16px;
+      background: rgba(11, 26, 63, 0.88);
+      border: 1px solid rgba(82, 197, 230, 0.3);
+    }
+
+    .live-counter-chip .count-num {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--amber-bright);
+      line-height: 1;
+    }
+
+    .live-counter-chip .count-label {
+      font-size: 0.88rem;
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .right-col {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .qr-stage {
+      padding: 1.6rem 1.8rem 1.4rem;
+      border-radius: 32px;
+      background: linear-gradient(160deg, rgba(14, 34, 82, 0.95), rgba(7, 20, 48, 0.96));
+      border: 2px solid rgba(82, 197, 230, 0.42);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.65),
+        0 0 60px rgba(82, 197, 230, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .qr-banner-word {
+      font-size: clamp(2rem, 3.6vw, 3rem);
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-white);
+      text-shadow: 0 0 24px rgba(82, 197, 230, 0.35);
+    }
+
+    .qr-banner-word span {
+      color: var(--cyan);
+    }
+
+    .qr-prizes-banner {
+      padding: 0.55rem 1.15rem;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(226, 149, 71, 0.22), rgba(243, 173, 99, 0.14));
+      border: 1.5px solid rgba(243, 173, 99, 0.55);
+      color: var(--amber-bright);
+      font-size: clamp(1rem, 1.5vw, 1.22rem);
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.01em;
+      box-shadow: 0 8px 22px rgba(226, 149, 71, 0.16);
+    }
+
+    .qr-frame {
+      background: #ffffff;
+      padding: clamp(14px, 2vw, 22px);
+      border-radius: 24px;
+      width: min(56vh, 450px);
+      height: min(56vh, 450px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 0 4px rgba(82, 197, 230, 0.25);
+    }
+
+    .qr-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .qr-url-caption {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: var(--cyan-bright);
+      background: rgba(5, 16, 41, 0.85);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(82, 197, 230, 0.25);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .toolbar-row {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .toolbar-select,
+    .toolbar-input {
+      background: rgba(5, 16, 41, 0.85);
+      color: var(--text-white);
+      border: 1px solid rgba(82, 197, 230, 0.28);
+      border-radius: 10px;
+      padding: 0.45rem 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    .toolbar-input {
+      width: 250px;
+    }
+
+    .btn-sm {
+      padding: 0.48rem 0.85rem;
+      font-size: 0.82rem;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 980px) {
+      .qr-page {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+        justify-items: center;
+        text-align: center;
+        padding: 1.25rem;
+      }
+      .left-col {
+        align-items: center;
+      }
+      .brand-meta {
+        justify-content: center;
+      }
+      .instruction-card {
+        flex-direction: column;
+        text-align: center;
+      }
+      .qr-frame {
+        width: min(78vw, 380px);
+        height: min(78vw, 380px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell qr-page">
+    <section class="left-col">
+      <div class="asistencia-kicker">ASISTENCIA</div>
+
+      <div class="brand-lockup">
+        <h1 class="brand-title qr-hero-title">
+          Hello World<span class="semicolon">;</span><br>
+          Cup <span class="year">2026</span>
+        </h1>
+        <div class="brand-meta qr-event-meta">
+          <span class="date">Viernes 11 de diciembre</span>
+          <span class="place">San Cristóbal, Táchira</span>
+        </div>
+      </div>
+
+      <div class="glass-card instruction-card">
+        <img src="/assets/capybara.png" alt="Mascota Hello World Cup 2026" class="mascot-float">
+        <div class="instruction-text">
+          <h2>Escanea el QR con tu celular</h2>
+          <p>Al abrir el enlace se registrará tu llegada automáticamente y aparecerás en la pantalla principal.</p>
+        </div>
+      </div>
+
+      <div class="live-counter-chip">
+        <div class="status-pill" id="ssePill">
+          <span class="status-dot"></span>
+          <span>EN VIVO</span>
+        </div>
+        <div>
+          <div class="count-num" id="totalCount">0</div>
+          <div class="count-label">asistentes registrados</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="right-col">
+      <div class="qr-stage">
+        <div class="qr-banner-word">ASISTENCIA<span>;</span></div>
+        <div class="qr-prizes-banner">Regístrate y estarás participando de premios</div>
+        <div class="qr-frame" id="qrFrame" aria-label="Código QR de asistencia">
+          <span style="color:#071430;font-weight:700;">Generando QR...</span>
+        </div>
+        <div class="qr-url-caption" id="qrUrlCaption">...</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const qrFrame = document.getElementById('qrFrame');
+    const qrUrlCaption = document.getElementById('qrUrlCaption');
+    const totalCountEl = document.getElementById('totalCount');
+    const ssePill = document.getElementById('ssePill');
+
+    async function renderQR(targetUrl) {
+      qrUrlCaption.textContent = targetUrl;
+      try {
+        const res = await fetch(`/api/qr?text=${encodeURIComponent(targetUrl)}`);
+        const svgText = await res.text();
+        qrFrame.innerHTML = svgText;
+      } catch {
+        qrFrame.innerHTML = '<span style="color:#b91c1c;font-weight:700;">Error al generar QR</span>';
+      }
+    }
+
+    async function initNetwork() {
+      const isLocalhost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+      try {
+        const res = await fetch('/api/network-info');
+        const info = await res.json();
+        const list = info.addresses || [];
+        const defaultUrl = (!isLocalhost)
+          ? `${window.location.origin}/scan`
+          : (list[0] ? `${list[0].url}/scan` : `${window.location.origin}/scan`);
+        await renderQR(defaultUrl);
+      } catch {
+        await renderQR(`${window.location.origin}/scan`);
+      }
+    }
+
+    function connectSSE() {
+      const es = new EventSource('/api/events');
+      es.onopen = () => {
+        ssePill.classList.remove('offline');
+        ssePill.innerHTML = '<span class="status-dot"></span><span>EN VIVO</span>';
+      };
+      es.onerror = () => {
+        ssePill.classList.add('offline');
+        ssePill.innerHTML = '<span class="status-dot"></span><span>OFFLINE</span>';
+      };
+      const updateTotal = (e) => {
+        const data = JSON.parse(e.data);
+        totalCountEl.textContent = data.total ?? 0;
+      };
+      es.addEventListener('init', updateTotal);
+      es.addEventListener('checkin', updateTotal);
+      es.addEventListener('update', updateTotal);
+      es.addEventListener('reset', updateTotal);
+    }
+
+    initNetwork();
+    connectSSE();
+  </script>
+</body>
+</html>

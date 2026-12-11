@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hello World; Cup 2026 — Centro de Control</title>
+  <link rel="stylesheet" href="/styles/shared.css">
+  <style>
+    .hub-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2rem 1.4rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    .hero-card {
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      margin: 0.45rem 0 0.7rem;
+    }
+
+    .hero-mascot {
+      width: 155px;
+      height: auto;
+    }
+
+    .screens-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .screen-card {
+      padding: 1.6rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .screen-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(82, 197, 230, 0.52);
+    }
+
+    .screen-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .screen-card h2 {
+      font-size: 1.38rem;
+      margin: 0.35rem 0 0.45rem;
+    }
+
+    .screen-card p {
+      color: var(--text-soft);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .controls-card {
+      padding: 1.5rem 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .stats-row {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-box {
+      padding: 0.75rem 1.1rem;
+      border-radius: 14px;
+      background: rgba(5, 16, 41, 0.75);
+      border: 1px solid rgba(82, 197, 230, 0.2);
+    }
+
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--cyan-bright);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .lan-box {
+      padding: 1.2rem 1.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .lan-url {
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      color: var(--cyan-bright);
+      background: rgba(5, 16, 41, 0.78);
+      padding: 0.5rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid rgba(82, 197, 230, 0.25);
+    }
+
+    .confirm-inline {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .confirm-inline.active {
+      display: inline-flex;
+    }
+
+    @media (max-width: 720px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hero-mascot {
+        margin: 0 auto;
+        width: 130px;
+      }
+      .brand-meta {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell hub-wrap">
+    <section class="glass-card hero-card">
+      <div class="brand-lockup">
+        <span class="mono-tag">&gt; panel_de_control</span>
+        <h1 class="brand-title hero-title">
+          Hello World<span class="semicolon">;</span><br>
+          Cup <span class="year">2026</span>
+        </h1>
+        <div class="brand-meta">
+          <span class="date">Viernes 11 de diciembre</span>
+          <span class="place">San Cristóbal, Táchira</span>
+        </div>
+      </div>
+      <img src="/assets/capybara.png" alt="Mascota Hello World Cup 2026" class="mascot-float hero-mascot">
+    </section>
+
+    <section class="screens-grid">
+      <article class="glass-card screen-card">
+        <div>
+          <span class="screen-badge">Frontend 01 · Proyector / Entrada</span>
+          <h2>QR Grande: ASISTENCIA</h2>
+          <p>Pantalla principal con el código QR gigante listo para escanear, logo oficial del evento y contador en vivo.</p>
+        </div>
+        <a class="btn btn-primary" href="/qr" target="_blank" rel="noopener">Abrir Pantalla QR &rarr;</a>
+      </article>
+
+      <article class="glass-card screen-card">
+        <div>
+          <span class="screen-badge">Frontend 02 · Pantalla en Vivo</span>
+          <h2>Monitor de Asistentes</h2>
+          <p>Muestra en tiempo real cuando alguien escanea el QR: <strong>Asistente 1</strong>, <strong>Asistente 2</strong>, y la lista completa.</p>
+        </div>
+        <a class="btn btn-amber" href="/pantalla" target="_blank" rel="noopener">Abrir Pantalla En Vivo &rarr;</a>
+      </article>
+
+      <article class="glass-card screen-card">
+        <div>
+          <span class="screen-badge">Frontend 03 · Celular / Escaneo</span>
+          <h2>Vista de Escaneo Móvil</h2>
+          <p>La pantalla que se abre al escanear el QR. Confirma automáticamente el ingreso y muestra el número de asistente.</p>
+        </div>
+        <a class="btn btn-ghost" href="/scan" target="_blank" rel="noopener">Probar Vista Móvil &rarr;</a>
+      </article>
+
+      <article class="glass-card screen-card">
+        <div>
+          <span class="screen-badge">Frontend 04 · Organizador / Premios</span>
+          <h2>Panel Admin y Sorteo</h2>
+          <p>Lista completa de inscritos en tiempo real, buscador, edición de nombres y ruleta para sortear premios.</p>
+        </div>
+        <a class="btn btn-primary" href="/admin" target="_blank" rel="noopener">Abrir Panel Admin &rarr;</a>
+      </article>
+    </section>
+
+    <section class="glass-card controls-card">
+      <div class="stats-row">
+        <div class="status-pill" id="sseStatus">
+          <span class="status-dot"></span>
+          <span>EN VIVO</span>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">TOTAL REGISTRADOS</div>
+          <div class="stat-value" id="totalCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">ÚLTIMO ASISTENTE</div>
+          <div class="stat-value" id="latestLabel" style="color: var(--amber);">—</div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-primary" id="simulateBtn" type="button">+1 Simular Escaneo</button>
+        <a class="btn btn-ghost" href="/api/export.csv">Exportar CSV</a>
+        <button class="btn btn-danger" id="resetTriggerBtn" type="button">Reiniciar Lista</button>
+        <div class="confirm-inline" id="confirmReset">
+          <button class="btn btn-danger" id="confirmResetBtn" type="button">Confirmar Reinicio</button>
+          <button class="btn btn-ghost" id="cancelResetBtn" type="button">Cancelar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass-card lan-box">
+      <div>
+        <div class="mono-tag" style="font-size: 0.85rem;">&gt; red_local_wifi</div>
+        <p style="color: var(--text-soft); font-size: 0.9rem; margin-top: 0.25rem;">
+          Los teléfonos que escaneen el QR deben estar en la misma red Wi-Fi y apuntar a esta dirección:
+        </p>
+      </div>
+      <div class="lan-url" id="lanUrl">Detectando IP local...</div>
+    </section>
+  </div>
+
+  <script>
+    const totalEl = document.getElementById('totalCount');
+    const latestEl = document.getElementById('latestLabel');
+    const sseStatusEl = document.getElementById('sseStatus');
+    const lanUrlEl = document.getElementById('lanUrl');
+    const simulateBtn = document.getElementById('simulateBtn');
+    const resetTriggerBtn = document.getElementById('resetTriggerBtn');
+    const confirmReset = document.getElementById('confirmReset');
+    const confirmResetBtn = document.getElementById('confirmResetBtn');
+    const cancelResetBtn = document.getElementById('cancelResetBtn');
+
+    function renderSnapshot(data) {
+      totalEl.textContent = data.total ?? 0;
+      latestEl.textContent = data.latest ? data.latest.label : '—';
+    }
+
+    async function loadNetwork() {
+      try {
+        const res = await fetch('/api/network-info');
+        const info = await res.json();
+        lanUrlEl.textContent = `${info.primaryUrl}/scan`;
+      } catch {
+        lanUrlEl.textContent = `${window.location.origin}/scan`;
+      }
+    }
+
+    function connectSSE() {
+      const es = new EventSource('/api/events');
+      es.onopen = () => {
+        sseStatusEl.classList.remove('offline');
+        sseStatusEl.innerHTML = '<span class="status-dot"></span><span>EN VIVO</span>';
+      };
+      es.onerror = () => {
+        sseStatusEl.classList.add('offline');
+        sseStatusEl.innerHTML = '<span class="status-dot"></span><span>RECONECTANDO...</span>';
+      };
+      es.addEventListener('init', (e) => renderSnapshot(JSON.parse(e.data)));
+      es.addEventListener('checkin', (e) => renderSnapshot(JSON.parse(e.data)));
+      es.addEventListener('update', (e) => renderSnapshot(JSON.parse(e.data)));
+      es.addEventListener('reset', (e) => renderSnapshot(JSON.parse(e.data)));
+    }
+
+    simulateBtn.addEventListener('click', async () => {
+      simulateBtn.disabled = true;
+      try {
+        await fetch('/api/checkin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source: 'simulador' }),
+        });
+      } finally {
+        simulateBtn.disabled = false;
+      }
+    });
+
+    resetTriggerBtn.addEventListener('click', () => {
+      resetTriggerBtn.style.display = 'none';
+      confirmReset.classList.add('active');
+    });
+
+    cancelResetBtn.addEventListener('click', () => {
+      confirmReset.classList.remove('active');
+      resetTriggerBtn.style.display = 'inline-flex';
+    });
+
+    confirmResetBtn.addEventListener('click', async () => {
+      await fetch('/api/reset', { method: 'POST' });
+      confirmReset.classList.remove('active');
+      resetTriggerBtn.style.display = 'inline-flex';
+    });
+
+    loadNetwork();
+    connectSSE();
+  </script>
+</body>
+</html>

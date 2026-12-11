@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asistentes en Vivo — Hello World; Cup 2026</title>
+  <link rel="stylesheet" href="/styles/shared.css">
+  <style>
+    .display-wrap {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 1.4rem 1.8rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+
+    .topbar {
+      padding: 1rem 1.4rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .topbar-mascot {
+      width: 58px;
+      height: auto;
+    }
+
+    .topbar-title {
+      font-size: 1.55rem;
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .total-badge {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      padding: 0.45rem 1rem;
+      border-radius: 14px;
+      background: rgba(5, 16, 41, 0.85);
+      border: 1px solid rgba(226, 149, 71, 0.4);
+    }
+
+    .total-badge .num {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--amber-bright);
+      line-height: 1;
+    }
+
+    .total-badge .lbl {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    .spotlight {
+      padding: 2rem 2.2rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 1.5rem;
+      border: 1.5px solid rgba(82, 197, 230, 0.42);
+      background: linear-gradient(135deg, rgba(13, 33, 79, 0.92), rgba(7, 20, 48, 0.94));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .spotlight::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 30%, rgba(82, 197, 230, 0.16), transparent 55%);
+      pointer-events: none;
+    }
+
+    .spotlight-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .spotlight-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: var(--cyan);
+      margin-bottom: 0.45rem;
+      display: inline-block;
+    }
+
+    .spotlight-name {
+      font-size: clamp(2.6rem, 6vw, 4.8rem);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      color: var(--text-white);
+    }
+
+    .spotlight-name .num-accent {
+      color: var(--amber-bright);
+    }
+
+    .spotlight-sub {
+      margin-top: 0.55rem;
+      font-size: 1.15rem;
+      color: var(--text-soft);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.2rem;
+      align-items: center;
+    }
+
+    .spotlight-custom-name {
+      color: var(--cyan-bright);
+      font-weight: 700;
+    }
+
+    .spotlight-mascot {
+      position: relative;
+      z-index: 1;
+      width: 145px;
+      height: auto;
+    }
+
+    .spotlight.pop-in {
+      animation: spotlightPop 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes spotlightPop {
+      0% {
+        transform: scale(0.96);
+        box-shadow: 0 0 0 0 rgba(82, 197, 230, 0.7);
+      }
+      45% {
+        transform: scale(1.015);
+        box-shadow: 0 0 55px rgba(82, 197, 230, 0.42);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .attendees-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .attendee-card {
+      padding: 1.15rem 1.25rem;
+      border-radius: 18px;
+      background: var(--card-bg);
+      border: 1px solid rgba(82, 197, 230, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .attendee-card.is-latest {
+      border-color: var(--amber);
+      background: linear-gradient(155deg, rgba(226, 149, 71, 0.16), rgba(11, 26, 63, 0.92));
+      box-shadow: 0 12px 32px rgba(226, 149, 71, 0.18);
+      animation: cardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .attendee-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .attendee-index {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(82, 197, 230, 0.16);
+      color: var(--cyan-bright);
+    }
+
+    .attendee-card.is-latest .attendee-index {
+      background: rgba(226, 149, 71, 0.24);
+      color: var(--amber-bright);
+    }
+
+    .attendee-time {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .attendee-label {
+      font-size: 1.48rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-white);
+    }
+
+    .attendee-person {
+      font-size: 0.95rem;
+      color: var(--cyan-bright);
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 3rem 1.5rem;
+      text-align: center;
+      color: var(--text-soft);
+      border: 1px dashed rgba(82, 197, 230, 0.3);
+      border-radius: 20px;
+      background: rgba(8, 20, 48, 0.5);
+    }
+
+    .btn-sm {
+      padding: 0.5rem 0.88rem;
+      font-size: 0.84rem;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .spotlight {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .spotlight-mascot {
+        margin: 0 auto;
+        width: 110px;
+      }
+      .spotlight-sub {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell display-wrap">
+    <header class="glass-card topbar">
+      <div class="topbar-brand">
+        <img src="/assets/capybara.png" alt="Mascota" class="topbar-mascot mascot-float">
+        <div class="brand-lockup">
+          <div class="brand-title topbar-title">
+            Hello World<span class="semicolon">;</span> Cup <span class="year">2026</span>
+          </div>
+          <div class="brand-meta" style="font-size: 0.85rem;">
+            <span class="date">Viernes 11 de diciembre</span>
+            <span class="place">San Cristóbal, Táchira</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="status-pill" id="ssePill">
+          <span class="status-dot"></span>
+          <span>EN VIVO</span>
+        </div>
+        <div class="total-badge">
+          <span class="num" id="totalNum">0</span>
+          <span class="lbl">ASISTENTES</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="soundBtn" type="button">Sonido: ON</button>
+        <a class="btn btn-ghost btn-sm" href="/qr" target="_blank" rel="noopener">Ver QR</a>
+        <button class="btn btn-primary btn-sm" id="fullscreenBtn" type="button">Pantalla Completa</button>
+      </div>
+    </header>
+
+    <section class="glass-card spotlight" id="spotlightCard">
+      <div class="spotlight-content">
+        <span class="spotlight-kicker" id="spotlightKicker">&gt; esperando_escaneo</span>
+        <div class="spotlight-name" id="spotlightName">Esperando asistentes...</div>
+        <div class="spotlight-sub" id="spotlightSub">
+          <span>Escanea el código QR de asistencia para aparecer aquí en tiempo real.</span>
+        </div>
+      </div>
+      <img src="/assets/capybara.png" alt="Capibara Hello World Cup 2026" class="mascot-float spotlight-mascot">
+    </section>
+
+    <section>
+      <div class="section-head" style="margin-bottom: 0.9rem;">
+        <span class="mono-tag">&gt; registro_de_llegadas</span>
+        <button class="btn btn-ghost btn-sm" id="orderBtn" type="button">Orden: 1 &rarr; N</button>
+      </div>
+      <div class="attendees-grid" id="attendeesGrid">
+        <div class="empty-state">
+          Todavía no hay escaneos registrados. Cuando alguien escanee el QR aparecerá aquí como <strong>Asistente 1</strong>, <strong>Asistente 2</strong>...
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const totalNum = document.getElementById('totalNum');
+    const ssePill = document.getElementById('ssePill');
+    const spotlightCard = document.getElementById('spotlightCard');
+    const spotlightKicker = document.getElementById('spotlightKicker');
+    const spotlightName = document.getElementById('spotlightName');
+    const spotlightSub = document.getElementById('spotlightSub');
+    const attendeesGrid = document.getElementById('attendeesGrid');
+    const soundBtn = document.getElementById('soundBtn');
+    const orderBtn = document.getElementById('orderBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    let soundEnabled = true;
+    let newestFirst = false;
+    let currentState = { total: 0, latest: null, attendees: [] };
+    let audioCtx = null;
+
+    function playChime() {
+      if (!soundEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.3);
+        });
+      } catch {
+        // Ignore audio restrictions if user has not interacted yet
+      }
+    }
+
+    function formatTime(iso) {
+      try {
+        return new Date(iso).toLocaleTimeString('es-VE', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        });
+      } catch {
+        return '';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function triggerPop() {
+      spotlightCard.classList.remove('pop-in');
+      void spotlightCard.offsetWidth;
+      spotlightCard.classList.add('pop-in');
+    }
+
+    function render(data, animateLatest = false) {
+      currentState = data;
+      const attendees = Array.isArray(data.attendees) ? data.attendees : [];
+      totalNum.textContent = attendees.length;
+
+      const latest = data.latest || (attendees.length ? attendees[attendees.length - 1] : null);
+      if (!latest) {
+        spotlightKicker.textContent = '> esperando_escaneo';
+        spotlightName.textContent = 'Esperando asistentes...';
+        spotlightSub.innerHTML = '<span>Escanea el código QR de asistencia para aparecer aquí en tiempo real.</span>';
+      } else {
+        spotlightKicker.textContent = '> nuevo_asistente_detectado';
+        spotlightName.innerHTML = `Asistente <span class="num-accent">${latest.number}</span>`;
+        const personHtml = latest.name
+          ? `<span class="spotlight-custom-name">${escapeHtml(latest.name)}</span>`
+          : '<span>¡Bienvenido a Hello World; Cup 2026!</span>';
+        spotlightSub.innerHTML = `${personHtml}<span>· ${formatTime(latest.checkedInAt)}</span>`;
+        if (animateLatest) triggerPop();
+      }
+
+      if (attendees.length === 0) {
+        attendeesGrid.innerHTML = `
+          <div class="empty-state">
+            Todavía no hay escaneos registrados. Cuando alguien escanee el QR aparecerá aquí como <strong>Asistente 1</strong>, <strong>Asistente 2</strong>...
+          </div>
+        `;
+        return;
+      }
+
+      const list = newestFirst ? [...attendees].reverse() : attendees;
+      const latestNum = latest ? latest.number : -1;
+
+      attendeesGrid.innerHTML = list
+        .map((a) => {
+          const isLatest = a.number === latestNum;
+          return `
+            <article class="attendee-card ${isLatest ? 'is-latest' : ''}">
+              <div class="attendee-top">
+                <span class="attendee-index">#${a.number}</span>
+                <span class="attendee-time">${formatTime(a.checkedInAt)}</span>
+              </div>
+              <div class="attendee-label">${escapeHtml(a.label)}</div>
+              <div class="attendee-person">${a.name ? escapeHtml(a.name) : ''}</div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? 'Sonido: ON' : 'Sonido: OFF';
+    });
+
+    orderBtn.addEventListener('click', () => {
+      newestFirst = !newestFirst;
+      orderBtn.innerHTML = newestFirst ? 'Orden: N &rarr; 1' : 'Orden: 1 &rarr; N';
+      render(currentState, false);
+    });
+
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    function connectSSE() {
+      const es = new EventSource('/api/events');
+      es.onopen = () => {
+        ssePill.classList.remove('offline');
+        ssePill.innerHTML = '<span class="status-dot"></span><span>EN VIVO</span>';
+      };
+      es.onerror = () => {
+        ssePill.classList.add('offline');
+        ssePill.innerHTML = '<span class="status-dot"></span><span>RECONECTANDO</span>';
+      };
+      es.addEventListener('init', (e) => render(JSON.parse(e.data), false));
+      es.addEventListener('checkin', (e) => {
+        playChime();
+        render(JSON.parse(e.data), true);
+      });
+      es.addEventListener('update', (e) => render(JSON.parse(e.data), false));
+      es.addEventListener('reset', (e) => render(JSON.parse(e.data), false));
+    }
+
+    connectSSE();
+  </script>
+</body>
+</html>

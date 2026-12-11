@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Administrativo y Sorteo — Hello World; Cup 2026</title>
+  <link rel="stylesheet" href="/styles/shared.css">
+  <style>
+    .admin-wrap {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 1.4rem 1.5rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+
+    .topbar {
+      padding: 1rem 1.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.95rem;
+    }
+
+    .topbar-mascot {
+      width: 54px;
+      height: auto;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .btn-sm {
+      padding: 0.5rem 0.9rem;
+      font-size: 0.85rem;
+      border-radius: 10px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+    }
+
+    .kpi-card {
+      padding: 1.15rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .kpi-value {
+      font-size: 2.2rem;
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--cyan-bright);
+    }
+
+    .kpi-value.amber {
+      color: var(--amber-bright);
+    }
+
+    .kpi-value.green {
+      color: var(--success);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 1.4rem;
+      align-items: start;
+    }
+
+    .raffle-panel,
+    .roster-panel {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .raffle-stage {
+      padding: 1.65rem 1.25rem;
+      border-radius: 20px;
+      background: linear-gradient(155deg, rgba(16, 42, 99, 0.88), rgba(6, 18, 46, 0.95));
+      border: 1.5px solid rgba(226, 149, 71, 0.45);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .raffle-stage.spinning {
+      border-color: var(--cyan-bright);
+      box-shadow: 0 0 36px rgba(82, 197, 230, 0.28);
+    }
+
+    .raffle-stage.winner-pop {
+      border-color: var(--amber-bright);
+      box-shadow: 0 0 46px rgba(243, 173, 99, 0.35);
+      animation: winnerPulse 0.7s ease;
+    }
+
+    @keyframes winnerPulse {
+      0% { transform: scale(0.97); }
+      45% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    .stage-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .stage-winner {
+      font-size: clamp(2rem, 3.6vw, 2.75rem);
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--text-white);
+    }
+
+    .stage-winner span {
+      color: var(--amber-bright);
+    }
+
+    .stage-sub {
+      font-size: 0.96rem;
+      color: var(--text-soft);
+      min-height: 1.3em;
+    }
+
+    .raffle-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border-radius: 12px;
+      border: 1px solid rgba(82, 197, 230, 0.28);
+      background: rgba(5, 16, 41, 0.88);
+      color: var(--text-white);
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--cyan-bright);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .btn-raffle {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      font-size: 1.12rem;
+      font-weight: 900;
+      border-radius: 14px;
+    }
+
+    .raffle-error {
+      font-size: 0.88rem;
+      color: #fca5a5;
+      min-height: 1.1em;
+      text-align: center;
+    }
+
+    .winners-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 0.2rem;
+    }
+
+    .winner-item {
+      padding: 0.75rem 0.9rem;
+      border-radius: 14px;
+      background: rgba(5, 16, 41, 0.78);
+      border: 1px solid rgba(226, 149, 71, 0.34);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .winner-item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .winner-item-title {
+      font-weight: 800;
+      color: var(--amber-bright);
+      font-size: 1rem;
+    }
+
+    .winner-item-meta {
+      font-size: 0.82rem;
+      color: var(--text-soft);
+    }
+
+    .winner-prize-pill {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(226, 149, 71, 0.16);
+      color: var(--amber-bright);
+      border: 1px solid rgba(226, 149, 71, 0.38);
+      white-space: nowrap;
+    }
+
+    .roster-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      justify-content: space-between;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .filter-pill {
+      padding: 0.45rem 0.82rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-soft);
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: rgba(82, 197, 230, 0.18);
+      border-color: var(--cyan);
+      color: var(--cyan-bright);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid rgba(82, 197, 230, 0.2);
+      background: rgba(5, 16, 41, 0.65);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+    }
+
+    th,
+    td {
+      padding: 0.78rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.92rem;
+      vertical-align: middle;
+    }
+
+    th {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background: rgba(8, 20, 48, 0.92);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(82, 197, 230, 0.05);
+    }
+
+    .num-pill {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--cyan-bright);
+    }
+
+    .inline-name {
+      width: 100%;
+      min-width: 140px;
+      padding: 0.4rem 0.65rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(8, 20, 48, 0.75);
+      color: var(--text-white);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+    }
+
+    .inline-name:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-eligible {
+      background: rgba(52, 211, 153, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(52, 211, 153, 0.32);
+    }
+
+    .badge-winner {
+      background: rgba(226, 149, 71, 0.2);
+      color: var(--amber-bright);
+      border: 1px solid rgba(226, 149, 71, 0.45);
+    }
+
+    .confirm-inline {
+      display: inline-flex;
+      gap: 0.35rem;
+    }
+
+    .empty-msg {
+      padding: 2rem 1rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    @media (max-width: 1040px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell admin-wrap">
+    <header class="glass-card topbar">
+      <div class="topbar-left">
+        <img src="/assets/capybara.png" alt="Mascota" class="topbar-mascot mascot-float">
+        <div class="brand-lockup">
+          <span class="mono-tag" style="font-size: 0.78rem;">&gt; panel_administrativo</span>
+          <div class="brand-title" style="font-size: 1.48rem;">
+            Hello World<span class="semicolon">;</span> Cup <span class="year">2026</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-pill" id="ssePill">
+          <span class="status-dot"></span>
+          <span>EN VIVO</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="soundBtn" type="button">Sonido: ON</button>
+        <a class="btn btn-ghost btn-sm" href="/qr" target="_blank" rel="noopener">Ver QR</a>
+        <a class="btn btn-ghost btn-sm" href="/pantalla" target="_blank" rel="noopener">Pantalla En Vivo</a>
+        <a class="btn btn-ghost btn-sm" href="/api/export.csv">Exportar CSV</a>
+        <a class="btn btn-ghost btn-sm" href="/">Inicio</a>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <article class="glass-card kpi-card">
+        <span class="kpi-label">Total Inscritos</span>
+        <div class="kpi-value" id="kpiTotal">0</div>
+      </article>
+      <article class="glass-card kpi-card">
+        <span class="kpi-label">Elegibles para Sorteo</span>
+        <div class="kpi-value green" id="kpiEligible">0</div>
+      </article>
+      <article class="glass-card kpi-card">
+        <span class="kpi-label">Ganadores Sorteados</span>
+        <div class="kpi-value amber" id="kpiWinners">0</div>
+      </article>
+    </section>
+
+    <section class="main-grid">
+      <aside class="glass-card raffle-panel">
+        <div class="panel-head">
+          <div>
+            <span class="mono-tag" style="font-size: 0.78rem;">&gt; sorteo_en_vivo</span>
+            <h2 class="panel-title">Ruleta de Premios</h2>
+          </div>
+        </div>
+
+        <div class="raffle-stage" id="raffleStage">
+          <span class="stage-kicker" id="stageKicker">Listo para sortear</span>
+          <div class="stage-winner" id="stageWinner">—</div>
+          <div class="stage-sub" id="stageSub">Presiona el botón para elegir un ganador al azar entre los inscritos.</div>
+        </div>
+
+        <div class="raffle-controls">
+          <input id="prizeInput" class="field-input" type="text" maxlength="80" placeholder="Nombre del premio (ej. Premio 1, Camiseta...)">
+          <label class="checkbox-row">
+            <input type="checkbox" id="excludeWinnersChk" checked>
+            <span>No repetir ganadores anteriores</span>
+          </label>
+          <button class="btn btn-amber btn-raffle" id="drawBtn" type="button">¡Sortear Ganador!</button>
+          <div class="raffle-error" id="raffleError"></div>
+        </div>
+
+        <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+          <div class="panel-head">
+            <span class="mono-tag" style="font-size: 0.8rem;">&gt; historial_ganadores</span>
+            <button class="btn btn-ghost btn-sm" id="clearWinnersBtn" type="button">Limpiar historial</button>
+            <div class="confirm-inline" id="clearWinnersConfirm" style="display: none;">
+              <button class="btn btn-danger btn-sm" id="confirmClearWinnersBtn" type="button">Confirmar</button>
+              <button class="btn btn-ghost btn-sm" id="cancelClearWinnersBtn" type="button">Cancelar</button>
+            </div>
+          </div>
+          <div class="winners-list" id="winnersList">
+            <div class="empty-msg">Aún no se ha realizado ningún sorteo.</div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="glass-card roster-panel">
+        <div class="panel-head">
+          <div>
+            <span class="mono-tag" style="font-size: 0.78rem;">&gt; lista_completa</span>
+            <h2 class="panel-title">Todos los Inscritos</h2>
+          </div>
+          <button class="btn btn-primary btn-sm" id="addManualBtn" type="button">+1 Inscribir manual</button>
+        </div>
+
+        <div class="roster-toolbar">
+          <input id="searchInput" class="field-input search-box" type="search" placeholder="Buscar por número, nombre, apellido o teléfono...">
+          <div class="filter-pills">
+            <button class="filter-pill active" data-filter="all" type="button">Todos</button>
+            <button class="filter-pill" data-filter="eligible" type="button">Elegibles</button>
+            <button class="filter-pill" data-filter="winners" type="button">Ganadores</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Asistente</th>
+                <th>Nombre</th>
+                <th>Apellido</th>
+                <th>Teléfono</th>
+                <th>Hora</th>
+                <th>Estado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="rosterBody">
+              <tr>
+                <td colspan="8" class="empty-msg">Cargando inscritos...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <script>
+    const ssePill = document.getElementById('ssePill');
+    const soundBtn = document.getElementById('soundBtn');
+    const kpiTotal = document.getElementById('kpiTotal');
+    const kpiEligible = document.getElementById('kpiEligible');
+    const kpiWinners = document.getElementById('kpiWinners');
+
+    const raffleStage = document.getElementById('raffleStage');
+    const stageKicker = document.getElementById('stageKicker');
+    const stageWinner = document.getElementById('stageWinner');
+    const stageSub = document.getElementById('stageSub');
+    const prizeInput = document.getElementById('prizeInput');
+    const excludeWinnersChk = document.getElementById('excludeWinnersChk');
+    const drawBtn = document.getElementById('drawBtn');
+    const raffleError = document.getElementById('raffleError');
+    const winnersList = document.getElementById('winnersList');
+    const clearWinnersBtn = document.getElementById('clearWinnersBtn');
+    const clearWinnersConfirm = document.getElementById('clearWinnersConfirm');
+    const confirmClearWinnersBtn = document.getElementById('confirmClearWinnersBtn');
+    const cancelClearWinnersBtn = document.getElementById('cancelClearWinnersBtn');
+
+    const addManualBtn = document.getElementById('addManualBtn');
+    const searchInput = document.getElementById('searchInput');
+    const filterPills = document.querySelectorAll('.filter-pill');
+    const rosterBody = document.getElementById('rosterBody');
+
+    let state = { attendees: [], winners: [] };
+    let currentFilter = 'all';
+    let soundEnabled = true;
+    let isSpinning = false;
+    let pendingDeleteNum = null;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTick(freq = 440) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.07);
+      } catch {}
+    }
+
+    function playFanfare() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.09);
+          gain.gain.setValueAtTime(0.001, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + i * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.38);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.4);
+        });
+      } catch {}
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatTime(iso) {
+      try {
+        return new Date(iso).toLocaleTimeString('es-VE', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        });
+      } catch {
+        return '';
+      }
+    }
+
+    function getEligiblePool() {
+      const winnerNums = new Set(state.winners.map((w) => w.number));
+      return excludeWinnersChk.checked
+        ? state.attendees.filter((a) => !winnerNums.has(a.number))
+        : state.attendees;
+    }
+
+    function renderKPIs() {
+      const winnerNums = new Set(state.winners.map((w) => w.number));
+      const eligibleCount = excludeWinnersChk.checked
+        ? state.attendees.filter((a) => !winnerNums.has(a.number)).length
+        : state.attendees.length;
+
+      kpiTotal.textContent = state.attendees.length;
+      kpiEligible.textContent = eligibleCount;
+      kpiWinners.textContent = state.winners.length;
+    }
+
+    function renderWinners() {
+      if (!state.winners.length) {
+        winnersList.innerHTML = '<div class="empty-msg">Aún no se ha realizado ningún sorteo.</div>';
+        return;
+      }
+
+      winnersList.innerHTML = [...state.winners]
+        .reverse()
+        .map((w) => {
+          const fullName = [w.firstName, w.lastName].filter(Boolean).join(' ') || w.name || '';
+          const phonePart = w.phone ? ` · Tel: ${escapeHtml(w.phone)}` : '';
+          return `
+            <div class="winner-item">
+              <div class="winner-item-main">
+                <div class="winner-item-title">${escapeHtml(w.label)}${fullName ? ` · ${escapeHtml(fullName)}` : ''}</div>
+                <div class="winner-item-meta">Sorteado a las ${formatTime(w.drawnAt)}${phonePart}</div>
+              </div>
+              <span class="winner-prize-pill">${escapeHtml(w.prizeName)}</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderRoster() {
+      const query = searchInput.value.trim().toLowerCase();
+      const winnerNums = new Set(state.winners.map((w) => w.number));
+
+      const filtered = state.attendees.filter((a) => {
+        const isWinner = winnerNums.has(a.number);
+        if (currentFilter === 'eligible' && isWinner) return false;
+        if (currentFilter === 'winners' && !isWinner) return false;
+        if (!query) return true;
+        const haystack = `${a.number} ${a.label} ${a.firstName || ''} ${a.lastName || ''} ${a.name || ''} ${a.phone || ''}`.toLowerCase();
+        return haystack.includes(query);
+      });
+
+      if (!filtered.length) {
+        rosterBody.innerHTML = `
+          <tr>
+            <td colspan="8" class="empty-msg">
+              ${state.attendees.length === 0 ? 'Todavía no hay asistentes inscritos.' : 'Ningún inscrito coincide con el filtro actual.'}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      rosterBody.innerHTML = filtered
+        .map((a) => {
+          const isWinner = winnerNums.has(a.number);
+          const confirming = pendingDeleteNum === a.number;
+          const firstVal = a.firstName || a.name || '';
+          const lastVal = a.lastName || '';
+          const phoneVal = a.phone || '';
+          return `
+            <tr data-number="${a.number}">
+              <td><span class="num-pill">#${a.number}</span></td>
+              <td><strong>${escapeHtml(a.label)}</strong></td>
+              <td>
+                <input
+                  class="inline-name"
+                  type="text"
+                  maxlength="50"
+                  placeholder="Nombre..."
+                  value="${escapeHtml(firstVal)}"
+                  data-num="${a.number}"
+                  data-field="firstName"
+                >
+              </td>
+              <td>
+                <input
+                  class="inline-name"
+                  type="text"
+                  maxlength="50"
+                  placeholder="Apellido..."
+                  value="${escapeHtml(lastVal)}"
+                  data-num="${a.number}"
+                  data-field="lastName"
+                >
+              </td>
+              <td>
+                <input
+                  class="inline-name"
+                  type="text"
+                  maxlength="30"
+                  placeholder="Teléfono..."
+                  value="${escapeHtml(phoneVal)}"
+                  data-num="${a.number}"
+                  data-field="phone"
+                >
+              </td>
+              <td style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">${formatTime(a.checkedInAt)}</td>
+              <td>
+                ${isWinner
+                  ? '<span class="badge-status badge-winner">Ganador</span>'
+                  : '<span class="badge-status badge-eligible">Elegible</span>'}
+              </td>
+              <td>
+                ${confirming
+                  ? `<div class="confirm-inline">
+                      <button class="btn btn-danger btn-sm" data-confirm-del="${a.number}" type="button">Sí</button>
+                      <button class="btn btn-ghost btn-sm" data-cancel-del="1" type="button">No</button>
+                    </div>`
+                  : `<button class="btn btn-danger btn-sm" data-ask-del="${a.number}" type="button">Quitar</button>`}
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderWinners();
+      renderRoster();
+    }
+
+    function showWinnerOnStage(winner) {
+      raffleStage.classList.remove('spinning');
+      raffleStage.classList.remove('winner-pop');
+      void raffleStage.offsetWidth;
+      raffleStage.classList.add('winner-pop');
+      stageKicker.textContent = `¡GANADOR — ${winner.prizeName}!`;
+      stageWinner.innerHTML = `Asistente <span>#${winner.number}</span>`;
+      const fullName = [winner.firstName, winner.lastName].filter(Boolean).join(' ') || winner.name || '';
+      const parts = [];
+      if (fullName) parts.push(fullName);
+      if (winner.phone) parts.push(`Tel: ${winner.phone}`);
+      stageSub.textContent = parts.length
+        ? parts.join(' · ')
+        : `¡Felicidades al Asistente #${winner.number}!`;
+    }
+
+    async function runRaffle() {
+      if (isSpinning) return;
+      raffleError.textContent = '';
+
+      const pool = getEligiblePool();
+      if (pool.length === 0) {
+        raffleError.textContent = state.attendees.length === 0
+          ? 'No hay asistentes inscritos para sortear.'
+          : 'Todos los inscritos ya ganaron. Desmarca "No repetir" o limpia el historial.';
+        return;
+      }
+
+      isSpinning = true;
+      drawBtn.disabled = true;
+      raffleStage.classList.remove('winner-pop');
+      raffleStage.classList.add('spinning');
+      stageKicker.textContent = 'Sorteando entre los inscritos...';
+
+      const prizeName = prizeInput.value.trim();
+      const excludePrevious = excludeWinnersChk.checked;
+
+      // Request official winner from server while running visual roulette
+      const apiPromise = fetch('/api/raffle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prizeName, excludePrevious }),
+      }).then(async (res) => ({ ok: res.ok, data: await res.json() }));
+
+      const steps = 20;
+      for (let i = 0; i < steps; i++) {
+        const sample = pool[Math.floor(Math.random() * pool.length)];
+        stageWinner.innerHTML = `Asistente <span>#${sample.number}</span>`;
+        stageSub.textContent = sample.name ? sample.name : 'Seleccionando al azar...';
+        playTick(360 + i * 24);
+        await new Promise((r) => setTimeout(r, 55 + i * 7));
+      }
+
+      try {
+        const { ok, data } = await apiPromise;
+        if (!ok || !data.winner) {
+          raffleStage.classList.remove('spinning');
+          stageKicker.textContent = 'No se pudo completar';
+          raffleError.textContent = data.error || 'Error en el sorteo';
+        } else {
+          playFanfare();
+          showWinnerOnStage(data.winner);
+          prizeInput.value = '';
+        }
+      } catch {
+        raffleStage.classList.remove('spinning');
+        raffleError.textContent = 'Error de conexión con el servidor.';
+      } finally {
+        isSpinning = false;
+        drawBtn.disabled = false;
+      }
+    }
+
+    drawBtn.addEventListener('click', runRaffle);
+    excludeWinnersChk.addEventListener('change', renderKPIs);
+
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? 'Sonido: ON' : 'Sonido: OFF';
+    });
+
+    searchInput.addEventListener('input', renderRoster);
+
+    filterPills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        filterPills.forEach((p) => p.classList.remove('active'));
+        pill.classList.add('active');
+        currentFilter = pill.dataset.filter;
+        renderRoster();
+      });
+    });
+
+    rosterBody.addEventListener('change', async (e) => {
+      const input = e.target.closest('.inline-name');
+      if (!input) return;
+      const num = Number(input.dataset.num);
+      const field = input.dataset.field;
+      const val = input.value.trim();
+      await fetch(`/api/attendee/${num}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ [field]: val }),
+      });
+    });
+
+    rosterBody.addEventListener('click', async (e) => {
+      const askBtn = e.target.closest('[data-ask-del]');
+      if (askBtn) {
+        pendingDeleteNum = Number(askBtn.dataset.askDel);
+        renderRoster();
+        return;
+      }
+      if (e.target.closest('[data-cancel-del]')) {
+        pendingDeleteNum = null;
+        renderRoster();
+        return;
+      }
+      const confirmBtn = e.target.closest('[data-confirm-del]');
+      if (confirmBtn) {
+        const num = Number(confirmBtn.dataset.confirmDel);
+        pendingDeleteNum = null;
+        await fetch(`/api/attendee/${num}`, { method: 'DELETE' });
+      }
+    });
+
+    addManualBtn.addEventListener('click', async () => {
+      addManualBtn.disabled = true;
+      try {
+        await fetch('/api/checkin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source: 'admin' }),
+        });
+      } finally {
+        addManualBtn.disabled = false;
+      }
+    });
+
+    clearWinnersBtn.addEventListener('click', () => {
+      clearWinnersBtn.style.display = 'none';
+      clearWinnersConfirm.style.display = 'inline-flex';
+    });
+
+    cancelClearWinnersBtn.addEventListener('click', () => {
+      clearWinnersConfirm.style.display = 'none';
+      clearWinnersBtn.style.display = 'inline-flex';
+    });
+
+    confirmClearWinnersBtn.addEventListener('click', async () => {
+      await fetch('/api/raffle/clear', { method: 'POST' });
+      clearWinnersConfirm.style.display = 'none';
+      clearWinnersBtn.style.display = 'inline-flex';
+      stageKicker.textContent = 'Listo para sortear';
+      stageWinner.textContent = '—';
+      stageSub.textContent = 'Historial de ganadores limpiado.';
+    });
+
+    function applySnapshot(data) {
+      state.attendees = Array.isArray(data.attendees) ? data.attendees : [];
+      state.winners = Array.isArray(data.winners) ? data.winners : [];
+      renderAll();
+    }
+
+    function connectSSE() {
+      const es = new EventSource('/api/events');
+      es.onopen = () => {
+        ssePill.classList.remove('offline');
+        ssePill.innerHTML = '<span class="status-dot"></span><span>EN VIVO</span>';
+      };
+      es.onerror = () => {
+        ssePill.classList.add('offline');
+        ssePill.innerHTML = '<span class="status-dot"></span><span>RECONECTANDO</span>';
+      };
+      es.addEventListener('init', (e) => {
+        const data = JSON.parse(e.data);
+        applySnapshot(data);
+        if (state.winners.length > 0 && !isSpinning) {
+          showWinnerOnStage(state.winners[state.winners.length - 1]);
+        }
+      });
+      es.addEventListener('checkin', (e) => applySnapshot(JSON.parse(e.data)));
+      es.addEventListener('update', (e) => applySnapshot(JSON.parse(e.data)));
+      es.addEventListener('raffle', (e) => applySnapshot(JSON.parse(e.data)));
+      es.addEventListener('reset', (e) => applySnapshot(JSON.parse(e.data)));
+    }
+
+    connectSSE();
+  </script>
+</body>
+</html>
