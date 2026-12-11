@@ -622,6 +622,15 @@ async function handleRequest(req, res) {
     return;
   }
 
+  if (req.method === 'POST' && pathname === '/api/admin/renumber') {
+    if (!requireAdmin(req, res)) return;
+    const updatedState = await store.renumberAttendees();
+    const snap = buildSnapshot(updatedState, true);
+    broadcastSSE('update', snap);
+    sendJson(res, 200, snap);
+    return;
+  }
+
   if (req.method === 'POST' && pathname === '/api/raffle') {
     if (!requireAdmin(req, res)) return;
     try {
