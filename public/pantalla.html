@@ -419,7 +419,6 @@
       <img src="/assets/capybara.png" alt="Mascota" class="mascot-float" style="width: 110px; height: auto;">
       <div class="raffle-modal-num" id="raffleNum">Asistente <span>#...</span></div>
       <div class="raffle-modal-person" id="rafflePerson"></div>
-      <div class="raffle-modal-prize" id="rafflePrize"></div>
       <button class="btn btn-ghost btn-sm" id="closeRaffleModalBtn" type="button">Volver a asistentes</button>
     </div>
   </div>
@@ -435,7 +434,6 @@
     const raffleKicker = document.getElementById('raffleKicker');
     const raffleNum = document.getElementById('raffleNum');
     const rafflePerson = document.getElementById('rafflePerson');
-    const rafflePrize = document.getElementById('rafflePrize');
     const closeRaffleModalBtn = document.getElementById('closeRaffleModalBtn');
     let stopOverlayRoulette = null;
     const totalNum = document.getElementById('totalNum');
@@ -639,7 +637,6 @@
       raffleOverlay.classList.remove('hidden');
       raffleModal.classList.add('spinning');
       raffleKicker.textContent = 'Sorteando ganador...';
-      rafflePrize.textContent = payload.prizeName ? `Premio: ${payload.prizeName}` : '';
 
       stopOverlayRoulette = window.startNameRoulette({
         pool,
@@ -664,7 +661,6 @@
       raffleKicker.textContent = 'GANADOR';
       raffleNum.innerHTML = `<span>${escapeHtml(disp.primary)}</span>`;
       rafflePerson.textContent = disp.secondary || '¡Felicidades!';
-      rafflePrize.textContent = winner.prizeName ? `Premio: ${winner.prizeName}` : '';
       if (celebrate) {
         playFanfare();
         fireworks.start(10000);

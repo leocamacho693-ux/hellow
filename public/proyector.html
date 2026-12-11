@@ -337,7 +337,6 @@
         <div class="raffle-center">
           <div class="raffle-number" id="raffleNumber">Asistente <span>#...</span></div>
           <div class="raffle-person" id="rafflePerson"></div>
-          <div class="raffle-prize" id="rafflePrize"></div>
         </div>
         <div class="counter-footer">
           <img src="/assets/capybara.png" alt="Mascota Hello World Cup 2026" class="mascot-float counter-mascot">
@@ -363,7 +362,6 @@
     const raffleKicker = document.getElementById('raffleKicker');
     const raffleNumber = document.getElementById('raffleNumber');
     const rafflePerson = document.getElementById('rafflePerson');
-    const rafflePrize = document.getElementById('rafflePrize');
     const raffleBottomTitle = document.getElementById('raffleBottomTitle');
     const raffleBottomSub = document.getElementById('raffleBottomSub');
     const closeRaffleBtn = document.getElementById('closeRaffleBtn');
@@ -471,7 +469,6 @@
       rafflePanel.classList.add('spinning');
 
       raffleKicker.textContent = 'Sorteando ganador...';
-      rafflePrize.textContent = payload.prizeName ? `Premio: ${payload.prizeName}` : '';
       raffleBottomTitle.textContent = 'Ruleta de Sorteo en Vivo';
       raffleBottomSub.textContent = `Participando ${pool.length} asistentes`;
 
@@ -498,7 +495,6 @@
       raffleKicker.textContent = 'GANADOR';
       raffleNumber.innerHTML = `<span>${disp.primary.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`;
       rafflePerson.textContent = disp.secondary || '¡Felicidades!';
-      rafflePrize.textContent = winner.prizeName ? `Premio: ${winner.prizeName}` : '';
       raffleBottomTitle.textContent = '¡Felicidades al ganador!';
       raffleBottomSub.textContent = 'Hello World; Cup 2026';
       if (celebrate) {
