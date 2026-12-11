@@ -535,6 +535,7 @@
     </section>
   </div>
 
+  <script src="/scripts/raffle-spinner.js"></script>
   <script>
     const ssePill = document.getElementById('ssePill');
     const soundBtn = document.getElementById('soundBtn');
@@ -779,14 +780,14 @@
       void raffleStage.offsetWidth;
       raffleStage.classList.add('winner-pop');
       stageKicker.textContent = `¡GANADOR — ${winner.prizeName}!`;
-      stageWinner.innerHTML = `Asistente <span>#${winner.number}</span>`;
-      const fullName = [winner.firstName, winner.lastName].filter(Boolean).join(' ') || winner.name || '';
+      const disp = window.formatAttendeeDisplay(winner);
+      stageWinner.innerHTML = `<span>${escapeHtml(disp.primary)}</span>`;
       const parts = [];
-      if (fullName) parts.push(fullName);
+      if (disp.secondary) parts.push(disp.secondary);
       if (winner.phone) parts.push(`Tel: ${winner.phone}`);
       stageSub.textContent = parts.length
         ? parts.join(' · ')
-        : `¡Felicidades al Asistente #${winner.number}!`;
+        : `¡Felicidades!`;
     }
 
     async function runRaffle() {
@@ -805,7 +806,7 @@
       drawBtn.disabled = true;
       raffleStage.classList.remove('winner-pop');
       raffleStage.classList.add('spinning');
-      stageKicker.textContent = 'Sorteando entre los inscritos...';
+      stageKicker.textContent = 'Sorteando entre todos los inscritos...';
 
       const prizeName = prizeInput.value.trim();
       const excludePrevious = excludeWinnersChk.checked;
@@ -826,17 +827,20 @@
           return;
         }
 
-        const totalMs = data.durationMs || 2600;
-        const stepMs = 90;
-        const steps = Math.max(12, Math.floor(totalMs / stepMs));
-        for (let i = 0; i < steps; i++) {
-          const sample = pool[Math.floor(Math.random() * pool.length)];
-          const sampleName = [sample.firstName, sample.lastName].filter(Boolean).join(' ') || sample.name || '';
-          stageWinner.innerHTML = `Asistente <span>#${sample.number}</span>`;
-          stageSub.textContent = sampleName || 'Seleccionando al azar...';
-          playTick(360 + i * 20);
-          await new Promise((r) => setTimeout(r, stepMs));
-        }
+        const totalMs = data.durationMs || 3200;
+        const stopSpin = window.startNameRoulette({
+          pool,
+          durationMs: totalMs,
+          onTick: (sample, step) => {
+            const disp = window.formatAttendeeDisplay(sample);
+            stageWinner.textContent = disp.primary;
+            stageSub.textContent = disp.secondary || 'Seleccionando al azar...';
+            playTick(360 + Math.min(step, 26) * 18);
+          },
+        });
+
+        await new Promise((r) => setTimeout(r, totalMs));
+        stopSpin();
 
         playFanfare();
         showWinnerOnStage(data.winner);

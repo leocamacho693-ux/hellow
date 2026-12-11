@@ -228,12 +228,14 @@
     }
 
     .raffle-number {
-      font-size: clamp(4.2rem, 11vw, 8.8rem);
+      font-size: clamp(3rem, 7.5vw, 6.2rem);
       font-weight: 900;
-      line-height: 0.98;
+      line-height: 1.04;
       letter-spacing: -0.03em;
       color: var(--text-white);
       text-shadow: 0 0 42px rgba(82, 197, 230, 0.35);
+      max-width: 100%;
+      word-break: break-word;
     }
 
     .raffle-number span {
@@ -350,6 +352,7 @@
   <canvas id="fireworksCanvas"></canvas>
 
   <script src="/scripts/fireworks.js"></script>
+  <script src="/scripts/raffle-spinner.js"></script>
   <script>
     const fireworks = window.createFireworks(document.getElementById('fireworksCanvas'));
     const counterPanel = document.getElementById('counterPanel');
@@ -371,7 +374,7 @@
     let soundEnabled = true;
     let lastCount = -1;
     let audioCtx = null;
-    let spinInterval = null;
+    let stopRoulette = null;
 
     function getAudioCtx() {
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -444,9 +447,9 @@
     }
 
     function stopSpinLoop() {
-      if (spinInterval) {
-        clearInterval(spinInterval);
-        spinInterval = null;
+      if (stopRoulette) {
+        stopRoulette();
+        stopRoulette = null;
       }
     }
 
@@ -471,16 +474,16 @@
       raffleBottomTitle.textContent = 'Ruleta de Sorteo en Vivo';
       raffleBottomSub.textContent = `Participando ${pool.length} asistentes`;
 
-      let step = 0;
-      const tick = () => {
-        const sample = pool[Math.floor(Math.random() * pool.length)];
-        raffleNumber.innerHTML = `Asistente <span>#${sample.number}</span>`;
-        rafflePerson.textContent = sample.name || '';
-        playTick(360 + Math.min(step, 24) * 20);
-        step += 1;
-      };
-      tick();
-      spinInterval = setInterval(tick, 90);
+      stopRoulette = window.startNameRoulette({
+        pool,
+        durationMs: payload.durationMs || 3200,
+        onTick: (sample, step) => {
+          const disp = window.formatAttendeeDisplay(sample);
+          raffleNumber.textContent = disp.primary;
+          rafflePerson.textContent = disp.secondary;
+          playTick(360 + Math.min(step, 26) * 18);
+        },
+      });
     }
 
     function showRaffleWinner(winner, celebrate = true) {
@@ -490,10 +493,10 @@
       void rafflePanel.offsetWidth;
       rafflePanel.classList.add('winner-pop');
 
-      const fullName = [winner.firstName, winner.lastName].filter(Boolean).join(' ') || winner.name || '';
+      const disp = window.formatAttendeeDisplay(winner);
       raffleKicker.textContent = 'GANADOR';
-      raffleNumber.innerHTML = `Asistente <span>#${winner.number}</span>`;
-      rafflePerson.textContent = fullName || '¡Felicidades!';
+      raffleNumber.innerHTML = `<span>${disp.primary.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`;
+      rafflePerson.textContent = disp.secondary || '¡Felicidades!';
       rafflePrize.textContent = winner.prizeName ? `Premio: ${winner.prizeName}` : '';
       raffleBottomTitle.textContent = '¡Felicidades al ganador!';
       raffleBottomSub.textContent = 'Hello World; Cup 2026';

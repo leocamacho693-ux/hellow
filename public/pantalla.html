@@ -426,6 +426,7 @@
   <canvas id="fireworksCanvas"></canvas>
 
   <script src="/scripts/fireworks.js"></script>
+  <script src="/scripts/raffle-spinner.js"></script>
   <script>
     const fireworks = window.createFireworks(document.getElementById('fireworksCanvas'));
     const raffleOverlay = document.getElementById('raffleOverlay');
@@ -435,7 +436,7 @@
     const rafflePerson = document.getElementById('rafflePerson');
     const rafflePrize = document.getElementById('rafflePrize');
     const closeRaffleModalBtn = document.getElementById('closeRaffleModalBtn');
-    let spinInterval = null;
+    let stopOverlayRoulette = null;
     const totalNum = document.getElementById('totalNum');
     const ssePill = document.getElementById('ssePill');
     const spotlightCard = document.getElementById('spotlightCard');
@@ -618,9 +619,9 @@
     }
 
     function hideRaffleOverlay() {
-      if (spinInterval) {
-        clearInterval(spinInterval);
-        spinInterval = null;
+      if (stopOverlayRoulette) {
+        stopOverlayRoulette();
+        stopOverlayRoulette = null;
       }
       fireworks.stop();
       raffleOverlay.classList.add('hidden');
@@ -628,36 +629,40 @@
     }
 
     function startRaffleOverlay(payload) {
-      if (spinInterval) clearInterval(spinInterval);
+      if (stopOverlayRoulette) {
+        stopOverlayRoulette();
+        stopOverlayRoulette = null;
+      }
       fireworks.stop();
       const pool = Array.isArray(payload.pool) && payload.pool.length ? payload.pool : [{ number: 1, name: '' }];
       raffleOverlay.classList.remove('hidden');
       raffleModal.classList.add('spinning');
       raffleKicker.textContent = 'Sorteando ganador...';
       rafflePrize.textContent = payload.prizeName ? `Premio: ${payload.prizeName}` : '';
-      let step = 0;
-      const tick = () => {
-        const sample = pool[Math.floor(Math.random() * pool.length)];
-        raffleNum.innerHTML = `Asistente <span>#${sample.number}</span>`;
-        rafflePerson.textContent = sample.name || '';
-        playTick(360 + Math.min(step, 24) * 20);
-        step += 1;
-      };
-      tick();
-      spinInterval = setInterval(tick, 90);
+
+      stopOverlayRoulette = window.startNameRoulette({
+        pool,
+        durationMs: payload.durationMs || 3200,
+        onTick: (sample, step) => {
+          const disp = window.formatAttendeeDisplay(sample);
+          raffleNum.textContent = disp.primary;
+          rafflePerson.textContent = disp.secondary;
+          playTick(360 + Math.min(step, 26) * 18);
+        },
+      });
     }
 
     function showRaffleOverlayWinner(winner, celebrate = true) {
-      if (spinInterval) {
-        clearInterval(spinInterval);
-        spinInterval = null;
+      if (stopOverlayRoulette) {
+        stopOverlayRoulette();
+        stopOverlayRoulette = null;
       }
       raffleOverlay.classList.remove('hidden');
       raffleModal.classList.remove('spinning');
-      const fullName = [winner.firstName, winner.lastName].filter(Boolean).join(' ') || winner.name || '';
+      const disp = window.formatAttendeeDisplay(winner);
       raffleKicker.textContent = 'GANADOR';
-      raffleNum.innerHTML = `Asistente <span>#${winner.number}</span>`;
-      rafflePerson.textContent = fullName || '¡Felicidades!';
+      raffleNum.innerHTML = `<span>${escapeHtml(disp.primary)}</span>`;
+      rafflePerson.textContent = disp.secondary || '¡Felicidades!';
       rafflePrize.textContent = winner.prizeName ? `Premio: ${winner.prizeName}` : '';
       if (celebrate) {
         playFanfare();

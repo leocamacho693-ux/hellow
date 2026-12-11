@@ -457,7 +457,7 @@ const server = http.createServer(async (req, res) => {
       state.winners.push(winner);
       await persistState();
 
-      const spinDurationMs = 2600;
+      const spinDurationMs = Math.min(6500, Math.max(3000, pool.length * 95 + 1000));
       const compactPool = pool.map((a) => ({
         number: a.number,
         label: a.label,
