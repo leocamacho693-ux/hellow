@@ -7,6 +7,7 @@ Sistema multi-pantalla en tiempo real para control de asistencia, registro móvi
 - `/` — Panel principal (Centro de Control)
 - `/qr` — Pantalla QR grande (**ASISTENCIA**)
 - `/pantalla` — Pantalla en vivo de asistentes (`Asistente 1`, `Asistente 2`, ...)
+- `/proyector` — Pantalla gigante para proyector con contador masivo de inscritos en tiempo real
 - `/scan` — Formulario móvil de registro al escanear el QR (Nombre, Apellido y Teléfono)
 - `/admin` — Panel administrativo con lista completa de inscritos y ruleta de sorteo
 

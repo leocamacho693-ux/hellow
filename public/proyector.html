@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proyector en Vivo — Hello World; Cup 2026</title>
+  <link rel="stylesheet" href="/styles/shared.css">
+  <style>
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .proj-shell {
+      height: 100vh;
+      width: 100vw;
+      padding: clamp(1.2rem, 2.5vw, 2.4rem) clamp(1.5rem, 3.2vw, 3.2rem);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: clamp(1rem, 2vh, 1.75rem);
+    }
+
+    .proj-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .proj-brand {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.4rem;
+    }
+
+    .proj-title {
+      font-size: clamp(1.7rem, 3vw, 2.8rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .proj-meta {
+      font-size: clamp(0.95rem, 1.35vw, 1.25rem);
+      font-weight: 700;
+      display: flex;
+      gap: 0.9rem;
+    }
+
+    .proj-meta .date {
+      color: var(--amber);
+    }
+
+    .proj-meta .place {
+      color: var(--text-soft);
+    }
+
+    .proj-header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .corner-btn {
+      opacity: 0.28;
+      transition: opacity 0.2s ease, transform 0.14s ease;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.82rem;
+      border-radius: 10px;
+    }
+
+    .proj-header-right:hover .corner-btn {
+      opacity: 1;
+    }
+
+    .proj-main {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: clamp(1.25rem, 2.5vw, 2.4rem);
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .counter-panel {
+      padding: clamp(1.6rem, 3vw, 2.8rem);
+      border-radius: 32px;
+      background: linear-gradient(155deg, rgba(13, 35, 84, 0.94), rgba(6, 18, 46, 0.96));
+      border: 2px solid rgba(82, 197, 230, 0.44);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.6),
+        0 0 70px rgba(82, 197, 230, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .counter-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(82, 197, 230, 0.16), transparent 65%);
+      pointer-events: none;
+    }
+
+    .counter-kicker {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(1.1rem, 2vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cyan-bright);
+    }
+
+    .counter-number {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(7.5rem, 20vw, 17rem);
+      font-weight: 900;
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      color: var(--text-white);
+      text-shadow:
+        0 0 42px rgba(82, 197, 230, 0.42),
+        0 10px 30px rgba(0, 0, 0, 0.55);
+      transition: transform 0.2s ease;
+    }
+
+    .counter-number.bump {
+      animation: numberBump 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes numberBump {
+      0% { transform: scale(0.92); color: var(--amber-bright); }
+      45% { transform: scale(1.08); color: var(--amber-bright); }
+      100% { transform: scale(1); color: var(--text-white); }
+    }
+
+    .counter-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.1rem;
+    }
+
+    .counter-mascot {
+      width: clamp(82px, 8.5vw, 125px);
+      height: auto;
+    }
+
+    .counter-caption {
+      text-align: left;
+      font-size: clamp(1rem, 1.5vw, 1.35rem);
+      font-weight: 700;
+      color: var(--text-soft);
+      line-height: 1.35;
+    }
+
+    .counter-caption strong {
+      color: var(--amber-bright);
+      display: block;
+      font-size: 1.12em;
+    }
+
+    .right-panel {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: clamp(1rem, 2vh, 1.5rem);
+      min-height: 0;
+    }
+
+    .spotlight-box {
+      padding: clamp(1.4rem, 2.6vw, 2.2rem);
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(226, 149, 71, 0.16), rgba(11, 26, 63, 0.94));
+      border: 2px solid rgba(243, 173, 99, 0.48);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.55rem;
+    }
+
+    .spotlight-box.flash {
+      animation: boxFlash 0.7s ease;
+    }
+
+    @keyframes boxFlash {
+      0% { transform: scale(0.97); box-shadow: 0 0 0 rgba(243, 173, 99, 0); }
+      45% { transform: scale(1.02); box-shadow: 0 0 55px rgba(243, 173, 99, 0.42); }
+      100% { transform: scale(1); }
+    }
+
+    .spot-tag {
+      font-family: var(--font-mono);
+      font-size: clamp(0.88rem, 1.25vw, 1.05rem);
+      color: var(--amber-bright);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+    }
+
+    .spot-main {
+      font-size: clamp(2.6rem, 5.4vw, 4.6rem);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      color: var(--text-white);
+    }
+
+    .spot-main span {
+      color: var(--amber-bright);
+    }
+
+    .spot-name {
+      font-size: clamp(1.3rem, 2.3vw, 2rem);
+      font-weight: 800;
+      color: var(--cyan-bright);
+      min-height: 1.25em;
+    }
+
+    .recent-box {
+      padding: clamp(1.2rem, 2vw, 1.75rem);
+      border-radius: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .recent-head {
+      font-family: var(--font-mono);
+      font-size: clamp(0.85rem, 1.1vw, 1rem);
+      color: var(--cyan);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .recent-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.75rem;
+      align-content: start;
+      overflow: hidden;
+    }
+
+    .recent-item {
+      padding: 0.85rem 1rem;
+      border-radius: 16px;
+      background: rgba(5, 16, 41, 0.78);
+      border: 1px solid rgba(82, 197, 230, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .recent-item.newest {
+      border-color: var(--amber);
+      background: rgba(226, 149, 71, 0.14);
+    }
+
+    .recent-item-title {
+      font-size: clamp(1.05rem, 1.45vw, 1.32rem);
+      font-weight: 800;
+      color: var(--text-white);
+    }
+
+    .recent-item-title span {
+      color: var(--amber-bright);
+    }
+
+    .recent-item-sub {
+      font-size: clamp(0.85rem, 1.1vw, 1rem);
+      color: var(--cyan-bright);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .proj-empty {
+      grid-column: 1 / -1;
+      padding: 1.5rem 0.5rem;
+      color: var(--text-soft);
+      font-size: clamp(1rem, 1.3vw, 1.2rem);
+    }
+
+    .proj-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: clamp(0.8rem, 1vw, 0.95rem);
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 960px) {
+      html, body {
+        overflow: auto;
+        height: auto;
+      }
+      .proj-shell {
+        height: auto;
+        min-height: 100vh;
+      }
+      .proj-main {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell proj-shell">
+    <header class="proj-header">
+      <div class="proj-brand">
+        <div class="brand-title proj-title">
+          Hello World<span class="semicolon">;</span> Cup <span class="year">2026</span>
+        </div>
+        <div class="proj-meta">
+          <span class="date">Viernes 11 de diciembre</span>
+          <span class="place">San Cristóbal, Táchira</span>
+        </div>
+      </div>
+
+      <div class="proj-header-right">
+        <button class="btn btn-ghost corner-btn" id="soundBtn" type="button">Sonido: ON</button>
+        <button class="btn btn-ghost corner-btn" id="fullscreenBtn" type="button">Pantalla Completa</button>
+        <div class="status-pill" id="ssePill">
+          <span class="status-dot"></span>
+          <span>EN VIVO</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="proj-main">
+      <section class="counter-panel">
+        <div class="counter-kicker">Asistentes Inscritos</div>
+        <div class="counter-number" id="bigCount">0</div>
+        <div class="counter-footer">
+          <img src="/assets/capybara.png" alt="Mascota Hello World Cup 2026" class="mascot-float counter-mascot">
+          <div class="counter-caption">
+            <strong>Participando en sorteos</strong>
+            Escanea el QR para sumar tu registro
+          </div>
+        </div>
+      </section>
+
+      <section class="right-panel">
+        <div class="spotlight-box" id="spotlightBox">
+          <div class="spot-tag" id="spotTag">Esperando registros</div>
+          <div class="spot-main" id="spotMain">¡Escanea el QR!</div>
+          <div class="spot-name" id="spotName">Tu número aparecerá aquí al instante</div>
+        </div>
+
+        <div class="glass-card recent-box">
+          <div class="recent-head">&gt; Últimos inscritos</div>
+          <div class="recent-list" id="recentList">
+            <div class="proj-empty">Todavía no hay asistentes registrados.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="proj-bottom">
+      <span>Hello World; Cup 2026 · Registro de Asistencia en Tiempo Real</span>
+      <span id="clockLabel"></span>
+    </footer>
+  </div>
+
+  <script>
+    const bigCount = document.getElementById('bigCount');
+    const spotlightBox = document.getElementById('spotlightBox');
+    const spotTag = document.getElementById('spotTag');
+    const spotMain = document.getElementById('spotMain');
+    const spotName = document.getElementById('spotName');
+    const recentList = document.getElementById('recentList');
+    const ssePill = document.getElementById('ssePill');
+    const soundBtn = document.getElementById('soundBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const clockLabel = document.getElementById('clockLabel');
+
+    let soundEnabled = true;
+    let lastCount = -1;
+    let audioCtx = null;
+
+    function updateClock() {
+      clockLabel.textContent = new Date().toLocaleTimeString('es-VE', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function playChime() {
+      if (!soundEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.3);
+        });
+      } catch {}
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function animateNewArrival() {
+      bigCount.classList.remove('bump');
+      spotlightBox.classList.remove('flash');
+      void bigCount.offsetWidth;
+      bigCount.classList.add('bump');
+      spotlightBox.classList.add('flash');
+    }
+
+    function render(data, fromCheckin = false) {
+      const attendees = Array.isArray(data.attendees) ? data.attendees : [];
+      const count = attendees.length;
+      bigCount.textContent = count;
+
+      const latest = data.latest || (count ? attendees[count - 1] : null);
+      if (!latest) {
+        spotTag.textContent = 'Esperando registros';
+        spotMain.textContent = '¡Escanea el QR!';
+        spotName.textContent = 'Tu número aparecerá aquí al instante';
+        recentList.innerHTML = '<div class="proj-empty">Todavía no hay asistentes registrados.</div>';
+      } else {
+        const latestFullName = [latest.firstName, latest.lastName].filter(Boolean).join(' ') || latest.name || '';
+        spotTag.textContent = 'Último asistente registrado';
+        spotMain.innerHTML = `Asistente <span>#${latest.number}</span>`;
+        spotName.textContent = latestFullName || '¡Bienvenido al evento!';
+
+        const recent = [...attendees].reverse().slice(0, 8);
+        recentList.innerHTML = recent
+          .map((a, idx) => {
+            const fullName = [a.firstName, a.lastName].filter(Boolean).join(' ') || a.name || '';
+            return `
+              <div class="recent-item ${idx === 0 ? 'newest' : ''}">
+                <div class="recent-item-title">Asistente <span>#${a.number}</span></div>
+                <div class="recent-item-sub">${fullName ? escapeHtml(fullName) : 'Inscrito'}</div>
+              </div>
+            `;
+          })
+          .join('');
+
+        if (fromCheckin || (lastCount >= 0 && count > lastCount)) {
+          animateNewArrival();
+        }
+      }
+      lastCount = count;
+    }
+
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? 'Sonido: ON' : 'Sonido: OFF';
+    });
+
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    function connectSSE() {
+      const es = new EventSource('/api/events');
+      es.onopen = () => {
+        ssePill.classList.remove('offline');
+        ssePill.innerHTML = '<span class="status-dot"></span><span>EN VIVO</span>';
+      };
+      es.onerror = () => {
+        ssePill.classList.add('offline');
+        ssePill.innerHTML = '<span class="status-dot"></span><span>RECONECTANDO</span>';
+      };
+      es.addEventListener('init', (e) => render(JSON.parse(e.data), false));
+      es.addEventListener('checkin', (e) => {
+        playChime();
+        render(JSON.parse(e.data), true);
+      });
+      es.addEventListener('update', (e) => render(JSON.parse(e.data), false));
+      es.addEventListener('reset', (e) => render(JSON.parse(e.data), false));
+    }
+
+    connectSSE();
+  </script>
+</body>
+</html>

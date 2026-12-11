@@ -216,6 +216,10 @@ const server = http.createServer(async (req, res) => {
     serveStatic(res, path.join(PUBLIC_DIR, 'admin.html'));
     return;
   }
+  if (req.method === 'GET' && (pathname === '/proyector' || pathname === '/proyector/')) {
+    serveStatic(res, path.join(PUBLIC_DIR, 'proyector.html'));
+    return;
+  }
 
   if (req.method === 'GET' && pathname === '/api/state') {
     sendJson(res, 200, getSnapshot());
@@ -543,6 +547,7 @@ server.listen(PORT, HOST, () => {
   console.log(`  - Panel Principal : /`);
   console.log(`  - Panel Admin     : /admin`);
   console.log(`  - Pantalla QR     : /qr`);
+  console.log(`  - Proyector       : /proyector`);
   console.log(`  - Pantalla En Vivo: /pantalla`);
   console.log(`  - Escaneo Móvil   : /scan\n`);
 });
