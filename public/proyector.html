@@ -17,7 +17,7 @@
       width: 100vw;
       padding: clamp(1.2rem, 2.5vw, 2.4rem) clamp(1.5rem, 3.2vw, 3.2rem);
       display: grid;
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto 1fr;
       gap: clamp(1rem, 2vh, 1.75rem);
     }
 
@@ -75,16 +75,18 @@
     }
 
     .proj-main {
-      display: grid;
-      grid-template-columns: 1.05fr 1fr;
-      gap: clamp(1.25rem, 2.5vw, 2.4rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       min-height: 0;
-      align-items: stretch;
     }
 
     .counter-panel {
-      padding: clamp(1.6rem, 3vw, 2.8rem);
-      border-radius: 32px;
+      width: min(960px, 100%);
+      height: 100%;
+      max-height: 760px;
+      padding: clamp(2rem, 4vw, 3.4rem);
+      border-radius: 36px;
       background: linear-gradient(155deg, rgba(13, 35, 84, 0.94), rgba(6, 18, 46, 0.96));
       border: 2px solid rgba(82, 197, 230, 0.44);
       box-shadow:
@@ -110,9 +112,9 @@
     .counter-kicker {
       position: relative;
       z-index: 1;
-      font-size: clamp(1.1rem, 2vw, 1.65rem);
+      font-size: clamp(1.25rem, 2.4vw, 2rem);
       font-weight: 800;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--cyan-bright);
     }
@@ -120,14 +122,14 @@
     .counter-number {
       position: relative;
       z-index: 1;
-      font-size: clamp(7.5rem, 20vw, 17rem);
+      font-size: clamp(9rem, 28vh, 21rem);
       font-weight: 900;
-      line-height: 0.92;
+      line-height: 0.9;
       letter-spacing: -0.04em;
       color: var(--text-white);
       text-shadow:
-        0 0 42px rgba(82, 197, 230, 0.42),
-        0 10px 30px rgba(0, 0, 0, 0.55);
+        0 0 46px rgba(82, 197, 230, 0.44),
+        0 12px 34px rgba(0, 0, 0, 0.55);
       transition: transform 0.2s ease;
     }
 
@@ -147,17 +149,17 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 1.1rem;
+      gap: 1.25rem;
     }
 
     .counter-mascot {
-      width: clamp(82px, 8.5vw, 125px);
+      width: clamp(92px, 11vh, 145px);
       height: auto;
     }
 
     .counter-caption {
       text-align: left;
-      font-size: clamp(1rem, 1.5vw, 1.35rem);
+      font-size: clamp(1.1rem, 1.8vw, 1.55rem);
       font-weight: 700;
       color: var(--text-soft);
       line-height: 1.35;
@@ -169,150 +171,12 @@
       font-size: 1.12em;
     }
 
-    .right-panel {
-      display: grid;
-      grid-template-rows: auto 1fr;
-      gap: clamp(1rem, 2vh, 1.5rem);
-      min-height: 0;
-    }
-
-    .spotlight-box {
-      padding: clamp(1.4rem, 2.6vw, 2.2rem);
-      border-radius: 28px;
-      background: linear-gradient(145deg, rgba(226, 149, 71, 0.16), rgba(11, 26, 63, 0.94));
-      border: 2px solid rgba(243, 173, 99, 0.48);
-      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.5);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 0.55rem;
-    }
-
-    .spotlight-box.flash {
-      animation: boxFlash 0.7s ease;
-    }
-
-    @keyframes boxFlash {
-      0% { transform: scale(0.97); box-shadow: 0 0 0 rgba(243, 173, 99, 0); }
-      45% { transform: scale(1.02); box-shadow: 0 0 55px rgba(243, 173, 99, 0.42); }
-      100% { transform: scale(1); }
-    }
-
-    .spot-tag {
-      font-family: var(--font-mono);
-      font-size: clamp(0.88rem, 1.25vw, 1.05rem);
-      color: var(--amber-bright);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      font-weight: 700;
-    }
-
-    .spot-main {
-      font-size: clamp(2.6rem, 5.4vw, 4.6rem);
-      font-weight: 900;
-      line-height: 1.02;
-      letter-spacing: -0.03em;
-      color: var(--text-white);
-    }
-
-    .spot-main span {
-      color: var(--amber-bright);
-    }
-
-    .spot-name {
-      font-size: clamp(1.3rem, 2.3vw, 2rem);
-      font-weight: 800;
-      color: var(--cyan-bright);
-      min-height: 1.25em;
-    }
-
-    .recent-box {
-      padding: clamp(1.2rem, 2vw, 1.75rem);
-      border-radius: 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-      min-height: 0;
-      overflow: hidden;
-    }
-
-    .recent-head {
-      font-family: var(--font-mono);
-      font-size: clamp(0.85rem, 1.1vw, 1rem);
-      color: var(--cyan);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .recent-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 0.75rem;
-      align-content: start;
-      overflow: hidden;
-    }
-
-    .recent-item {
-      padding: 0.85rem 1rem;
-      border-radius: 16px;
-      background: rgba(5, 16, 41, 0.78);
-      border: 1px solid rgba(82, 197, 230, 0.24);
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-    }
-
-    .recent-item.newest {
-      border-color: var(--amber);
-      background: rgba(226, 149, 71, 0.14);
-    }
-
-    .recent-item-title {
-      font-size: clamp(1.05rem, 1.45vw, 1.32rem);
-      font-weight: 800;
-      color: var(--text-white);
-    }
-
-    .recent-item-title span {
-      color: var(--amber-bright);
-    }
-
-    .recent-item-sub {
-      font-size: clamp(0.85rem, 1.1vw, 1rem);
-      color: var(--cyan-bright);
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .proj-empty {
-      grid-column: 1 / -1;
-      padding: 1.5rem 0.5rem;
-      color: var(--text-soft);
-      font-size: clamp(1rem, 1.3vw, 1.2rem);
-    }
-
-    .proj-bottom {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: clamp(0.8rem, 1vw, 0.95rem);
-      color: var(--text-muted);
-    }
-
-    @media (max-width: 960px) {
-      html, body {
-        overflow: auto;
-        height: auto;
+    @media (max-width: 720px) {
+      .counter-footer {
+        flex-direction: column;
       }
-      .proj-shell {
-        height: auto;
-        min-height: 100vh;
-      }
-      .proj-main {
-        grid-template-columns: 1fr;
+      .counter-caption {
+        text-align: center;
       }
     }
   </style>
@@ -352,54 +216,18 @@
           </div>
         </div>
       </section>
-
-      <section class="right-panel">
-        <div class="spotlight-box" id="spotlightBox">
-          <div class="spot-tag" id="spotTag">Esperando registros</div>
-          <div class="spot-main" id="spotMain">¡Escanea el QR!</div>
-          <div class="spot-name" id="spotName">Tu número aparecerá aquí al instante</div>
-        </div>
-
-        <div class="glass-card recent-box">
-          <div class="recent-head">&gt; Últimos inscritos</div>
-          <div class="recent-list" id="recentList">
-            <div class="proj-empty">Todavía no hay asistentes registrados.</div>
-          </div>
-        </div>
-      </section>
     </main>
-
-    <footer class="proj-bottom">
-      <span>Hello World; Cup 2026 · Registro de Asistencia en Tiempo Real</span>
-      <span id="clockLabel"></span>
-    </footer>
   </div>
 
   <script>
     const bigCount = document.getElementById('bigCount');
-    const spotlightBox = document.getElementById('spotlightBox');
-    const spotTag = document.getElementById('spotTag');
-    const spotMain = document.getElementById('spotMain');
-    const spotName = document.getElementById('spotName');
-    const recentList = document.getElementById('recentList');
     const ssePill = document.getElementById('ssePill');
     const soundBtn = document.getElementById('soundBtn');
     const fullscreenBtn = document.getElementById('fullscreenBtn');
-    const clockLabel = document.getElementById('clockLabel');
 
     let soundEnabled = true;
     let lastCount = -1;
     let audioCtx = null;
-
-    function updateClock() {
-      clockLabel.textContent = new Date().toLocaleTimeString('es-VE', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-      });
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
 
     function playChime() {
       if (!soundEnabled) return;
@@ -425,55 +253,15 @@
       } catch {}
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function animateNewArrival() {
-      bigCount.classList.remove('bump');
-      spotlightBox.classList.remove('flash');
-      void bigCount.offsetWidth;
-      bigCount.classList.add('bump');
-      spotlightBox.classList.add('flash');
-    }
-
     function render(data, fromCheckin = false) {
       const attendees = Array.isArray(data.attendees) ? data.attendees : [];
       const count = attendees.length;
       bigCount.textContent = count;
 
-      const latest = data.latest || (count ? attendees[count - 1] : null);
-      if (!latest) {
-        spotTag.textContent = 'Esperando registros';
-        spotMain.textContent = '¡Escanea el QR!';
-        spotName.textContent = 'Tu número aparecerá aquí al instante';
-        recentList.innerHTML = '<div class="proj-empty">Todavía no hay asistentes registrados.</div>';
-      } else {
-        const latestFullName = [latest.firstName, latest.lastName].filter(Boolean).join(' ') || latest.name || '';
-        spotTag.textContent = 'Último asistente registrado';
-        spotMain.innerHTML = `Asistente <span>#${latest.number}</span>`;
-        spotName.textContent = latestFullName || '¡Bienvenido al evento!';
-
-        const recent = [...attendees].reverse().slice(0, 8);
-        recentList.innerHTML = recent
-          .map((a, idx) => {
-            const fullName = [a.firstName, a.lastName].filter(Boolean).join(' ') || a.name || '';
-            return `
-              <div class="recent-item ${idx === 0 ? 'newest' : ''}">
-                <div class="recent-item-title">Asistente <span>#${a.number}</span></div>
-                <div class="recent-item-sub">${fullName ? escapeHtml(fullName) : 'Inscrito'}</div>
-              </div>
-            `;
-          })
-          .join('');
-
-        if (fromCheckin || (lastCount >= 0 && count > lastCount)) {
-          animateNewArrival();
-        }
+      if (fromCheckin || (lastCount >= 0 && count > lastCount)) {
+        bigCount.classList.remove('bump');
+        void bigCount.offsetWidth;
+        bigCount.classList.add('bump');
       }
       lastCount = count;
     }
