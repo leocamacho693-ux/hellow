@@ -1,10 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": {
-    "api/index.js": {
-      "includeFiles": "api/_views/**"
-    }
-  },
   "rewrites": [
     { "source": "/qr", "destination": "/qr.html" },
     { "source": "/qr/", "destination": "/qr.html" },
@@ -16,12 +11,13 @@
     { "source": "/scan", "destination": "/scan.html" },
     { "source": "/scan/", "destination": "/scan.html" },
     { "source": "/asistencia", "destination": "/scan.html" },
-    { "source": "/admin", "destination": "/api/index" },
-    { "source": "/admin/", "destination": "/api/index" },
-    { "source": "/admin.html", "destination": "/api/index" },
-    { "source": "/admin/login", "destination": "/api/index" },
-    { "source": "/admin/login/", "destination": "/api/index" },
-    { "source": "/admin-login.html", "destination": "/api/index" },
-    { "source": "/api/(.*)", "destination": "/api/index" }
+    { "source": "/admin", "destination": "/api/handler" },
+    { "source": "/admin/", "destination": "/api/handler" },
+    { "source": "/admin.html", "destination": "/api/handler" },
+    { "source": "/admin/login", "destination": "/api/handler" },
+    { "source": "/admin/login/", "destination": "/api/handler" },
+    { "source": "/admin-login.html", "destination": "/api/handler" },
+    { "source": "/api/ping", "destination": "/api/ping" },
+    { "source": "/api/(.*)", "destination": "/api/handler" }
   ]
 }
