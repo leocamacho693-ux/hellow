@@ -70,7 +70,8 @@
       border-radius: 10px;
     }
 
-    .proj-header-right:hover .corner-btn {
+    .proj-header-right:hover .corner-btn,
+    .raffle-panel:hover .corner-btn {
       opacity: 1;
     }
 
@@ -81,8 +82,8 @@
       min-height: 0;
     }
 
-    .counter-panel {
-      width: min(960px, 100%);
+    .stage-panel {
+      width: min(980px, 100%);
       height: 100%;
       max-height: 760px;
       padding: clamp(2rem, 4vw, 3.4rem);
@@ -101,7 +102,7 @@
       overflow: hidden;
     }
 
-    .counter-panel::before {
+    .stage-panel::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -171,6 +172,98 @@
       font-size: 1.12em;
     }
 
+    .raffle-panel {
+      border-color: rgba(243, 173, 99, 0.55);
+      background: linear-gradient(155deg, rgba(16, 40, 96, 0.96), rgba(6, 18, 46, 0.98));
+    }
+
+    .raffle-panel.spinning {
+      border-color: var(--cyan-bright);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.65),
+        0 0 85px rgba(82, 197, 230, 0.35);
+    }
+
+    .raffle-panel.winner-pop {
+      border-color: var(--amber-bright);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.65),
+        0 0 95px rgba(243, 173, 99, 0.45);
+      animation: winnerStagePop 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes winnerStagePop {
+      0% { transform: scale(0.95); }
+      45% { transform: scale(1.025); }
+      100% { transform: scale(1); }
+    }
+
+    .raffle-kicker {
+      position: relative;
+      z-index: 1;
+      padding: 0.5rem 1.4rem;
+      border-radius: 999px;
+      background: rgba(226, 149, 71, 0.18);
+      border: 1.5px solid rgba(243, 173, 99, 0.5);
+      color: var(--amber-bright);
+      font-size: clamp(1.05rem, 2vw, 1.6rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .raffle-panel.spinning .raffle-kicker {
+      background: rgba(82, 197, 230, 0.18);
+      border-color: rgba(82, 197, 230, 0.55);
+      color: var(--cyan-bright);
+    }
+
+    .raffle-center {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .raffle-number {
+      font-size: clamp(4.2rem, 11vw, 8.8rem);
+      font-weight: 900;
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      color: var(--text-white);
+      text-shadow: 0 0 42px rgba(82, 197, 230, 0.35);
+    }
+
+    .raffle-number span {
+      color: var(--amber-bright);
+    }
+
+    .raffle-person {
+      font-size: clamp(1.7rem, 3.6vw, 3.2rem);
+      font-weight: 800;
+      color: var(--cyan-bright);
+      min-height: 1.25em;
+    }
+
+    .raffle-prize {
+      font-family: var(--font-mono);
+      font-size: clamp(1rem, 1.6vw, 1.45rem);
+      color: var(--text-soft);
+    }
+
+    .raffle-close-wrap {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      z-index: 2;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
     @media (max-width: 720px) {
       .counter-footer {
         flex-direction: column;
@@ -205,7 +298,7 @@
     </header>
 
     <main class="proj-main">
-      <section class="counter-panel">
+      <section class="stage-panel" id="counterPanel">
         <div class="counter-kicker">Asistentes Inscritos</div>
         <div class="counter-number" id="bigCount">0</div>
         <div class="counter-footer">
@@ -216,11 +309,41 @@
           </div>
         </div>
       </section>
+
+      <section class="stage-panel raffle-panel hidden" id="rafflePanel">
+        <div class="raffle-close-wrap">
+          <button class="btn btn-ghost corner-btn" id="closeRaffleBtn" type="button">Volver al contador</button>
+        </div>
+        <div class="raffle-kicker" id="raffleKicker">Sorteando ganador...</div>
+        <div class="raffle-center">
+          <div class="raffle-number" id="raffleNumber">Asistente <span>#...</span></div>
+          <div class="raffle-person" id="rafflePerson"></div>
+          <div class="raffle-prize" id="rafflePrize"></div>
+        </div>
+        <div class="counter-footer">
+          <img src="/assets/capybara.png" alt="Mascota Hello World Cup 2026" class="mascot-float counter-mascot">
+          <div class="counter-caption">
+            <strong id="raffleBottomTitle">Ruleta de Sorteo en Vivo</strong>
+            <span id="raffleBottomSub">Hello World; Cup 2026</span>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
   <script>
+    const counterPanel = document.getElementById('counterPanel');
     const bigCount = document.getElementById('bigCount');
+
+    const rafflePanel = document.getElementById('rafflePanel');
+    const raffleKicker = document.getElementById('raffleKicker');
+    const raffleNumber = document.getElementById('raffleNumber');
+    const rafflePerson = document.getElementById('rafflePerson');
+    const rafflePrize = document.getElementById('rafflePrize');
+    const raffleBottomTitle = document.getElementById('raffleBottomTitle');
+    const raffleBottomSub = document.getElementById('raffleBottomSub');
+    const closeRaffleBtn = document.getElementById('closeRaffleBtn');
+
     const ssePill = document.getElementById('ssePill');
     const soundBtn = document.getElementById('soundBtn');
     const fullscreenBtn = document.getElementById('fullscreenBtn');
@@ -228,32 +351,134 @@
     let soundEnabled = true;
     let lastCount = -1;
     let audioCtx = null;
+    let spinInterval = null;
+
+    function getAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
 
     function playChime() {
       if (!soundEnabled) return;
       try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime;
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
         [587.33, 880].forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, now + idx * 0.09);
           gain.gain.setValueAtTime(0.001, now + idx * 0.09);
           gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.09 + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.28);
           osc.connect(gain);
-          gain.connect(audioCtx.destination);
+          gain.connect(ctx.destination);
           osc.start(now + idx * 0.09);
           osc.stop(now + idx * 0.09 + 0.3);
         });
       } catch {}
     }
 
-    function render(data, fromCheckin = false) {
+    function playTick(freq = 440) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.07);
+      } catch {}
+    }
+
+    function playFanfare() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.09);
+          gain.gain.setValueAtTime(0.001, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + i * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.42);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.45);
+        });
+      } catch {}
+    }
+
+    function stopSpinLoop() {
+      if (spinInterval) {
+        clearInterval(spinInterval);
+        spinInterval = null;
+      }
+    }
+
+    function showCounter() {
+      stopSpinLoop();
+      rafflePanel.classList.add('hidden');
+      rafflePanel.classList.remove('spinning', 'winner-pop');
+      counterPanel.classList.remove('hidden');
+    }
+
+    function startRaffleSpin(payload) {
+      stopSpinLoop();
+      const pool = Array.isArray(payload.pool) && payload.pool.length ? payload.pool : [{ number: 1, name: '' }];
+      counterPanel.classList.add('hidden');
+      rafflePanel.classList.remove('hidden', 'winner-pop');
+      rafflePanel.classList.add('spinning');
+
+      raffleKicker.textContent = 'Sorteando ganador...';
+      rafflePrize.textContent = payload.prizeName ? `Premio: ${payload.prizeName}` : '';
+      raffleBottomTitle.textContent = 'Ruleta de Sorteo en Vivo';
+      raffleBottomSub.textContent = `Participando ${pool.length} asistentes`;
+
+      let step = 0;
+      const tick = () => {
+        const sample = pool[Math.floor(Math.random() * pool.length)];
+        raffleNumber.innerHTML = `Asistente <span>#${sample.number}</span>`;
+        rafflePerson.textContent = sample.name || '';
+        playTick(360 + Math.min(step, 24) * 20);
+        step += 1;
+      };
+      tick();
+      spinInterval = setInterval(tick, 90);
+    }
+
+    function showRaffleWinner(winner) {
+      stopSpinLoop();
+      counterPanel.classList.add('hidden');
+      rafflePanel.classList.remove('hidden', 'spinning', 'winner-pop');
+      void rafflePanel.offsetWidth;
+      rafflePanel.classList.add('winner-pop');
+
+      const fullName = [winner.firstName, winner.lastName].filter(Boolean).join(' ') || winner.name || '';
+      raffleKicker.textContent = '¡TENEMOS GANADOR!';
+      raffleNumber.innerHTML = `Asistente <span>#${winner.number}</span>`;
+      rafflePerson.textContent = fullName || '¡Felicidades!';
+      rafflePrize.textContent = winner.prizeName ? `Premio: ${winner.prizeName}` : '';
+      raffleBottomTitle.textContent = '¡Felicidades al ganador!';
+      raffleBottomSub.textContent = 'Hello World; Cup 2026';
+      playFanfare();
+    }
+
+    function renderCounter(data, fromCheckin = false) {
       const attendees = Array.isArray(data.attendees) ? data.attendees : [];
       const count = attendees.length;
       bigCount.textContent = count;
@@ -279,6 +504,13 @@
       }
     });
 
+    closeRaffleBtn.addEventListener('click', async () => {
+      showCounter();
+      try {
+        await fetch('/api/raffle/dismiss', { method: 'POST' });
+      } catch {}
+    });
+
     function connectSSE() {
       const es = new EventSource('/api/events');
       es.onopen = () => {
@@ -289,13 +521,27 @@
         ssePill.classList.add('offline');
         ssePill.innerHTML = '<span class="status-dot"></span><span>RECONECTANDO</span>';
       };
-      es.addEventListener('init', (e) => render(JSON.parse(e.data), false));
+      es.addEventListener('init', (e) => renderCounter(JSON.parse(e.data), false));
       es.addEventListener('checkin', (e) => {
         playChime();
-        render(JSON.parse(e.data), true);
+        renderCounter(JSON.parse(e.data), true);
       });
-      es.addEventListener('update', (e) => render(JSON.parse(e.data), false));
-      es.addEventListener('reset', (e) => render(JSON.parse(e.data), false));
+      es.addEventListener('update', (e) => renderCounter(JSON.parse(e.data), false));
+      es.addEventListener('raffle-start', (e) => startRaffleSpin(JSON.parse(e.data)));
+      es.addEventListener('raffle', (e) => {
+        const data = JSON.parse(e.data);
+        renderCounter(data, false);
+        if (data.winner) {
+          showRaffleWinner(data.winner);
+        } else {
+          showCounter();
+        }
+      });
+      es.addEventListener('raffle-dismiss', () => showCounter());
+      es.addEventListener('reset', (e) => {
+        showCounter();
+        renderCounter(JSON.parse(e.data), false);
+      });
     }
 
     connectSSE();

@@ -33,6 +33,7 @@ const MIME_TYPES = {
 
 const sseClients = new Set();
 let writeChain = Promise.resolve();
+let activeRaffleTimer = null;
 
 function ensureDataDir() {
   if (!fs.existsSync(DATA_DIR)) {
@@ -454,19 +455,41 @@ const server = http.createServer(async (req, res) => {
       state.winners.push(winner);
       await persistState();
 
+      const spinDurationMs = 2600;
       const snapshot = getSnapshot();
-      broadcastSSE('raffle', {
-        winner,
-        winners: snapshot.winners,
-        attendees: snapshot.attendees,
-        total: snapshot.total,
-        latest: snapshot.latest,
+
+      if (activeRaffleTimer) {
+        clearTimeout(activeRaffleTimer);
+        activeRaffleTimer = null;
+      }
+
+      broadcastSSE('raffle-start', {
+        prizeName: winner.prizeName,
+        durationMs: spinDurationMs,
+        pool: pool.map((a) => ({
+          number: a.number,
+          label: a.label,
+          name: [a.firstName, a.lastName].filter(Boolean).join(' ') || a.name || '',
+        })),
       });
+
+      activeRaffleTimer = setTimeout(() => {
+        activeRaffleTimer = null;
+        const latestSnapshot = getSnapshot();
+        broadcastSSE('raffle', {
+          winner,
+          winners: latestSnapshot.winners,
+          attendees: latestSnapshot.attendees,
+          total: latestSnapshot.total,
+          latest: latestSnapshot.latest,
+        });
+      }, spinDurationMs);
 
       sendJson(res, 200, {
         winner,
         winners: snapshot.winners,
         eligibleCount: excludePrevious ? pool.length - 1 : pool.length,
+        durationMs: spinDurationMs,
       });
     } catch (err) {
       sendJson(res, 400, { error: err.message });
@@ -474,11 +497,26 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.method === 'POST' && pathname === '/api/raffle/dismiss') {
+    if (activeRaffleTimer) {
+      clearTimeout(activeRaffleTimer);
+      activeRaffleTimer = null;
+    }
+    broadcastSSE('raffle-dismiss', {});
+    sendJson(res, 200, { ok: true });
+    return;
+  }
+
   if (req.method === 'POST' && pathname === '/api/raffle/clear') {
+    if (activeRaffleTimer) {
+      clearTimeout(activeRaffleTimer);
+      activeRaffleTimer = null;
+    }
     state.winners = [];
     await persistState();
     const snapshot = getSnapshot();
     broadcastSSE('raffle', snapshot);
+    broadcastSSE('raffle-dismiss', {});
     sendJson(res, 200, snapshot);
     return;
   }

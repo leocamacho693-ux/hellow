@@ -473,6 +473,7 @@
             <span>No repetir ganadores anteriores</span>
           </label>
           <button class="btn btn-amber btn-raffle" id="drawBtn" type="button">¡Sortear Ganador!</button>
+          <button class="btn btn-ghost btn-sm" id="dismissProjBtn" type="button">Volver al contador en Proyector</button>
           <div class="raffle-error" id="raffleError"></div>
         </div>
 
@@ -548,6 +549,7 @@
     const prizeInput = document.getElementById('prizeInput');
     const excludeWinnersChk = document.getElementById('excludeWinnersChk');
     const drawBtn = document.getElementById('drawBtn');
+    const dismissProjBtn = document.getElementById('dismissProjBtn');
     const raffleError = document.getElementById('raffleError');
     const winnersList = document.getElementById('winnersList');
     const clearWinnersBtn = document.getElementById('clearWinnersBtn');
@@ -808,33 +810,39 @@
       const prizeName = prizeInput.value.trim();
       const excludePrevious = excludeWinnersChk.checked;
 
-      // Request official winner from server while running visual roulette
-      const apiPromise = fetch('/api/raffle', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prizeName, excludePrevious }),
-      }).then(async (res) => ({ ok: res.ok, data: await res.json() }));
-
-      const steps = 20;
-      for (let i = 0; i < steps; i++) {
-        const sample = pool[Math.floor(Math.random() * pool.length)];
-        stageWinner.innerHTML = `Asistente <span>#${sample.number}</span>`;
-        stageSub.textContent = sample.name ? sample.name : 'Seleccionando al azar...';
-        playTick(360 + i * 24);
-        await new Promise((r) => setTimeout(r, 55 + i * 7));
-      }
-
       try {
-        const { ok, data } = await apiPromise;
-        if (!ok || !data.winner) {
+        const res = await fetch('/api/raffle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prizeName, excludePrevious }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.winner) {
           raffleStage.classList.remove('spinning');
           stageKicker.textContent = 'No se pudo completar';
           raffleError.textContent = data.error || 'Error en el sorteo';
-        } else {
-          playFanfare();
-          showWinnerOnStage(data.winner);
-          prizeInput.value = '';
+          isSpinning = false;
+          drawBtn.disabled = false;
+          return;
         }
+
+        const totalMs = data.durationMs || 2600;
+        const stepMs = 90;
+        const steps = Math.max(12, Math.floor(totalMs / stepMs));
+        for (let i = 0; i < steps; i++) {
+          const sample = pool[Math.floor(Math.random() * pool.length)];
+          const sampleName = [sample.firstName, sample.lastName].filter(Boolean).join(' ') || sample.name || '';
+          stageWinner.innerHTML = `Asistente <span>#${sample.number}</span>`;
+          stageSub.textContent = sampleName || 'Seleccionando al azar...';
+          playTick(360 + i * 20);
+          await new Promise((r) => setTimeout(r, stepMs));
+        }
+
+        playFanfare();
+        showWinnerOnStage(data.winner);
+        state.winners = data.winners || state.winners;
+        renderAll();
+        prizeInput.value = '';
       } catch {
         raffleStage.classList.remove('spinning');
         raffleError.textContent = 'Error de conexión con el servidor.';
@@ -845,6 +853,9 @@
     }
 
     drawBtn.addEventListener('click', runRaffle);
+    dismissProjBtn.addEventListener('click', async () => {
+      await fetch('/api/raffle/dismiss', { method: 'POST' });
+    });
     excludeWinnersChk.addEventListener('change', renderKPIs);
 
     soundBtn.addEventListener('click', () => {
@@ -953,7 +964,9 @@
       });
       es.addEventListener('checkin', (e) => applySnapshot(JSON.parse(e.data)));
       es.addEventListener('update', (e) => applySnapshot(JSON.parse(e.data)));
-      es.addEventListener('raffle', (e) => applySnapshot(JSON.parse(e.data)));
+      es.addEventListener('raffle', (e) => {
+        if (!isSpinning) applySnapshot(JSON.parse(e.data));
+      });
       es.addEventListener('reset', (e) => applySnapshot(JSON.parse(e.data)));
     }
 
