@@ -502,9 +502,15 @@ async function handleRequest(req, res) {
         return;
       }
 
-      if (source === 'qr-movil' && (!firstName || !lastName || !phone)) {
-        sendJson(res, 400, { error: 'Por favor completa tu nombre, apellido y teléfono.' });
-        return;
+      if (source === 'qr-movil') {
+        if (firstName.length < 2 || lastName.length < 2) {
+          sendJson(res, 400, { error: 'Ingresa un nombre y apellido válidos (mínimo 2 letras).' });
+          return;
+        }
+        if (store.normalizePhone(phone).length < 7) {
+          sendJson(res, 400, { error: 'Ingresa un número de teléfono válido (mínimo 7 dígitos).' });
+          return;
+        }
       }
 
       const fullName = [firstName, lastName].filter(Boolean).join(' ') || cleanName;
@@ -516,6 +522,11 @@ async function handleRequest(req, res) {
         token: clientToken || crypto.randomUUID(),
         source,
       });
+
+      if (result.conflict) {
+        sendJson(res, 409, { error: result.error, duplicateField: result.field });
+        return;
+      }
 
       if (result.duplicate) {
         sendJson(res, 200, result);

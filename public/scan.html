@@ -285,9 +285,14 @@
       const firstName = firstNameInput.value.trim();
       const lastName = lastNameInput.value.trim();
       const phone = phoneInput.value.trim();
+      const phoneDigits = phone.replace(/\D+/g, '');
 
-      if (!firstName || !lastName || !phone) {
-        formError.textContent = 'Completa tu nombre, apellido y teléfono.';
+      if (firstName.length < 2 || lastName.length < 2) {
+        formError.textContent = 'Ingresa tu nombre y apellido válidos.';
+        return;
+      }
+      if (phoneDigits.length < 7) {
+        formError.textContent = 'Ingresa un número de teléfono válido (mínimo 7 dígitos).';
         return;
       }
 
