@@ -264,6 +264,23 @@
       display: none !important;
     }
 
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .raffle-panel.winner-pop .raffle-kicker {
+      font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+      padding: 0.65rem 2rem;
+      background: linear-gradient(135deg, rgba(243, 173, 99, 0.34), rgba(226, 149, 71, 0.2));
+      border-width: 2px;
+      box-shadow: 0 0 32px rgba(243, 173, 99, 0.36);
+    }
+
     @media (max-width: 720px) {
       .counter-footer {
         flex-direction: column;
@@ -330,8 +347,11 @@
       </section>
     </main>
   </div>
+  <canvas id="fireworksCanvas"></canvas>
 
+  <script src="/scripts/fireworks.js"></script>
   <script>
+    const fireworks = window.createFireworks(document.getElementById('fireworksCanvas'));
     const counterPanel = document.getElementById('counterPanel');
     const bigCount = document.getElementById('bigCount');
 
@@ -432,6 +452,7 @@
 
     function showCounter() {
       stopSpinLoop();
+      fireworks.stop();
       rafflePanel.classList.add('hidden');
       rafflePanel.classList.remove('spinning', 'winner-pop');
       counterPanel.classList.remove('hidden');
@@ -439,6 +460,7 @@
 
     function startRaffleSpin(payload) {
       stopSpinLoop();
+      fireworks.stop();
       const pool = Array.isArray(payload.pool) && payload.pool.length ? payload.pool : [{ number: 1, name: '' }];
       counterPanel.classList.add('hidden');
       rafflePanel.classList.remove('hidden', 'winner-pop');
@@ -461,7 +483,7 @@
       spinInterval = setInterval(tick, 90);
     }
 
-    function showRaffleWinner(winner) {
+    function showRaffleWinner(winner, celebrate = true) {
       stopSpinLoop();
       counterPanel.classList.add('hidden');
       rafflePanel.classList.remove('hidden', 'spinning', 'winner-pop');
@@ -469,13 +491,16 @@
       rafflePanel.classList.add('winner-pop');
 
       const fullName = [winner.firstName, winner.lastName].filter(Boolean).join(' ') || winner.name || '';
-      raffleKicker.textContent = '¡TENEMOS GANADOR!';
+      raffleKicker.textContent = 'GANADOR';
       raffleNumber.innerHTML = `Asistente <span>#${winner.number}</span>`;
       rafflePerson.textContent = fullName || '¡Felicidades!';
       rafflePrize.textContent = winner.prizeName ? `Premio: ${winner.prizeName}` : '';
       raffleBottomTitle.textContent = '¡Felicidades al ganador!';
       raffleBottomSub.textContent = 'Hello World; Cup 2026';
-      playFanfare();
+      if (celebrate) {
+        playFanfare();
+        fireworks.start(10000);
+      }
     }
 
     function renderCounter(data, fromCheckin = false) {
@@ -521,7 +546,16 @@
         ssePill.classList.add('offline');
         ssePill.innerHTML = '<span class="status-dot"></span><span>RECONECTANDO</span>';
       };
-      es.addEventListener('init', (e) => renderCounter(JSON.parse(e.data), false));
+      es.addEventListener('init', (e) => {
+        const data = JSON.parse(e.data);
+        renderCounter(data, false);
+        const ar = data.activeRaffle;
+        if (ar && ar.status === 'spinning') {
+          startRaffleSpin(ar);
+        } else if (ar && ar.status === 'winner' && ar.winner) {
+          showRaffleWinner(ar.winner, false);
+        }
+      });
       es.addEventListener('checkin', (e) => {
         playChime();
         renderCounter(JSON.parse(e.data), true);
@@ -532,7 +566,7 @@
         const data = JSON.parse(e.data);
         renderCounter(data, false);
         if (data.winner) {
-          showRaffleWinner(data.winner);
+          showRaffleWinner(data.winner, true);
         } else {
           showCounter();
         }

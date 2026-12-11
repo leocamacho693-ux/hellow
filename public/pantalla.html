@@ -255,6 +255,94 @@
       border-radius: 10px;
     }
 
+    .raffle-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(4, 13, 34, 0.86);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .raffle-overlay.hidden {
+      display: none !important;
+    }
+
+    .raffle-modal {
+      width: min(860px, 100%);
+      padding: clamp(2rem, 4vw, 3.2rem);
+      border-radius: 32px;
+      background: linear-gradient(155deg, rgba(16, 40, 96, 0.98), rgba(6, 18, 46, 0.99));
+      border: 2px solid rgba(243, 173, 99, 0.55);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 85px rgba(243, 173, 99, 0.3);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.1rem;
+      position: relative;
+    }
+
+    .raffle-modal.spinning {
+      border-color: var(--cyan-bright);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 85px rgba(82, 197, 230, 0.34);
+    }
+
+    .raffle-modal-kicker {
+      padding: 0.55rem 1.8rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(243, 173, 99, 0.32), rgba(226, 149, 71, 0.18));
+      border: 2px solid rgba(243, 173, 99, 0.55);
+      color: var(--amber-bright);
+      font-size: clamp(1.35rem, 2.8vw, 2.2rem);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .raffle-modal.spinning .raffle-modal-kicker {
+      background: rgba(82, 197, 230, 0.16);
+      border-color: rgba(82, 197, 230, 0.55);
+      color: var(--cyan-bright);
+      font-size: clamp(1rem, 2vw, 1.45rem);
+    }
+
+    .raffle-modal-num {
+      font-size: clamp(3.4rem, 9vw, 6.8rem);
+      font-weight: 900;
+      line-height: 1;
+      color: var(--text-white);
+    }
+
+    .raffle-modal-num span {
+      color: var(--amber-bright);
+    }
+
+    .raffle-modal-person {
+      font-size: clamp(1.5rem, 3.2vw, 2.6rem);
+      font-weight: 800;
+      color: var(--cyan-bright);
+      min-height: 1.25em;
+    }
+
+    .raffle-modal-prize {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      color: var(--text-soft);
+    }
+
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 60;
+    }
+
     @media (max-width: 720px) {
       .spotlight {
         grid-template-columns: 1fr;
@@ -325,7 +413,29 @@
     </section>
   </div>
 
+  <div class="raffle-overlay hidden" id="raffleOverlay">
+    <div class="raffle-modal" id="raffleModal">
+      <div class="raffle-modal-kicker" id="raffleKicker">Sorteando...</div>
+      <img src="/assets/capybara.png" alt="Mascota" class="mascot-float" style="width: 110px; height: auto;">
+      <div class="raffle-modal-num" id="raffleNum">Asistente <span>#...</span></div>
+      <div class="raffle-modal-person" id="rafflePerson"></div>
+      <div class="raffle-modal-prize" id="rafflePrize"></div>
+      <button class="btn btn-ghost btn-sm" id="closeRaffleModalBtn" type="button">Volver a asistentes</button>
+    </div>
+  </div>
+  <canvas id="fireworksCanvas"></canvas>
+
+  <script src="/scripts/fireworks.js"></script>
   <script>
+    const fireworks = window.createFireworks(document.getElementById('fireworksCanvas'));
+    const raffleOverlay = document.getElementById('raffleOverlay');
+    const raffleModal = document.getElementById('raffleModal');
+    const raffleKicker = document.getElementById('raffleKicker');
+    const raffleNum = document.getElementById('raffleNum');
+    const rafflePerson = document.getElementById('rafflePerson');
+    const rafflePrize = document.getElementById('rafflePrize');
+    const closeRaffleModalBtn = document.getElementById('closeRaffleModalBtn');
+    let spinInterval = null;
     const totalNum = document.getElementById('totalNum');
     const ssePill = document.getElementById('ssePill');
     const spotlightCard = document.getElementById('spotlightCard');
@@ -463,6 +573,105 @@
       }
     });
 
+    function playTick(freq = 440) {
+      if (!soundEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.07);
+      } catch {}
+    }
+
+    function playFanfare() {
+      if (!soundEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.09);
+          gain.gain.setValueAtTime(0.001, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + i * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.42);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.45);
+        });
+      } catch {}
+    }
+
+    function hideRaffleOverlay() {
+      if (spinInterval) {
+        clearInterval(spinInterval);
+        spinInterval = null;
+      }
+      fireworks.stop();
+      raffleOverlay.classList.add('hidden');
+      raffleModal.classList.remove('spinning');
+    }
+
+    function startRaffleOverlay(payload) {
+      if (spinInterval) clearInterval(spinInterval);
+      fireworks.stop();
+      const pool = Array.isArray(payload.pool) && payload.pool.length ? payload.pool : [{ number: 1, name: '' }];
+      raffleOverlay.classList.remove('hidden');
+      raffleModal.classList.add('spinning');
+      raffleKicker.textContent = 'Sorteando ganador...';
+      rafflePrize.textContent = payload.prizeName ? `Premio: ${payload.prizeName}` : '';
+      let step = 0;
+      const tick = () => {
+        const sample = pool[Math.floor(Math.random() * pool.length)];
+        raffleNum.innerHTML = `Asistente <span>#${sample.number}</span>`;
+        rafflePerson.textContent = sample.name || '';
+        playTick(360 + Math.min(step, 24) * 20);
+        step += 1;
+      };
+      tick();
+      spinInterval = setInterval(tick, 90);
+    }
+
+    function showRaffleOverlayWinner(winner, celebrate = true) {
+      if (spinInterval) {
+        clearInterval(spinInterval);
+        spinInterval = null;
+      }
+      raffleOverlay.classList.remove('hidden');
+      raffleModal.classList.remove('spinning');
+      const fullName = [winner.firstName, winner.lastName].filter(Boolean).join(' ') || winner.name || '';
+      raffleKicker.textContent = 'GANADOR';
+      raffleNum.innerHTML = `Asistente <span>#${winner.number}</span>`;
+      rafflePerson.textContent = fullName || '¡Felicidades!';
+      rafflePrize.textContent = winner.prizeName ? `Premio: ${winner.prizeName}` : '';
+      if (celebrate) {
+        playFanfare();
+        fireworks.start(10000);
+      }
+    }
+
+    closeRaffleModalBtn.addEventListener('click', async () => {
+      hideRaffleOverlay();
+      try {
+        await fetch('/api/raffle/dismiss', { method: 'POST' });
+      } catch {}
+    });
+
     function connectSSE() {
       const es = new EventSource('/api/events');
       es.onopen = () => {
@@ -473,13 +682,36 @@
         ssePill.classList.add('offline');
         ssePill.innerHTML = '<span class="status-dot"></span><span>RECONECTANDO</span>';
       };
-      es.addEventListener('init', (e) => render(JSON.parse(e.data), false));
+      es.addEventListener('init', (e) => {
+        const data = JSON.parse(e.data);
+        render(data, false);
+        const ar = data.activeRaffle;
+        if (ar && ar.status === 'spinning') {
+          startRaffleOverlay(ar);
+        } else if (ar && ar.status === 'winner' && ar.winner) {
+          showRaffleOverlayWinner(ar.winner, false);
+        }
+      });
       es.addEventListener('checkin', (e) => {
         playChime();
         render(JSON.parse(e.data), true);
       });
       es.addEventListener('update', (e) => render(JSON.parse(e.data), false));
-      es.addEventListener('reset', (e) => render(JSON.parse(e.data), false));
+      es.addEventListener('raffle-start', (e) => startRaffleOverlay(JSON.parse(e.data)));
+      es.addEventListener('raffle', (e) => {
+        const data = JSON.parse(e.data);
+        render(data, false);
+        if (data.winner) {
+          showRaffleOverlayWinner(data.winner, true);
+        } else {
+          hideRaffleOverlay();
+        }
+      });
+      es.addEventListener('raffle-dismiss', () => hideRaffleOverlay());
+      es.addEventListener('reset', (e) => {
+        hideRaffleOverlay();
+        render(JSON.parse(e.data), false);
+      });
     }
 
     connectSSE();

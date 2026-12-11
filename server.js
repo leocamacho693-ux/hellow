@@ -60,6 +60,7 @@ function loadState() {
 }
 
 let state = loadState();
+let activeRaffle = { status: 'idle' };
 
 function persistState() {
   const snapshot = JSON.stringify(
@@ -82,6 +83,7 @@ function getSnapshot() {
     latest: attendees.length > 0 ? attendees[attendees.length - 1] : null,
     attendees,
     winners,
+    activeRaffle,
   };
 }
 
@@ -456,25 +458,37 @@ const server = http.createServer(async (req, res) => {
       await persistState();
 
       const spinDurationMs = 2600;
-      const snapshot = getSnapshot();
+      const compactPool = pool.map((a) => ({
+        number: a.number,
+        label: a.label,
+        name: [a.firstName, a.lastName].filter(Boolean).join(' ') || a.name || '',
+      }));
 
       if (activeRaffleTimer) {
         clearTimeout(activeRaffleTimer);
         activeRaffleTimer = null;
       }
 
-      broadcastSSE('raffle-start', {
+      activeRaffle = {
+        status: 'spinning',
         prizeName: winner.prizeName,
         durationMs: spinDurationMs,
-        pool: pool.map((a) => ({
-          number: a.number,
-          label: a.label,
-          name: [a.firstName, a.lastName].filter(Boolean).join(' ') || a.name || '',
-        })),
-      });
+        pool: compactPool,
+        startedAt: Date.now(),
+      };
+
+      const snapshot = getSnapshot();
+
+      broadcastSSE('raffle-start', activeRaffle);
 
       activeRaffleTimer = setTimeout(() => {
         activeRaffleTimer = null;
+        activeRaffle = {
+          status: 'winner',
+          winner,
+          prizeName: winner.prizeName,
+          shownAt: Date.now(),
+        };
         const latestSnapshot = getSnapshot();
         broadcastSSE('raffle', {
           winner,
@@ -482,6 +496,7 @@ const server = http.createServer(async (req, res) => {
           attendees: latestSnapshot.attendees,
           total: latestSnapshot.total,
           latest: latestSnapshot.latest,
+          activeRaffle,
         });
       }, spinDurationMs);
 
@@ -502,8 +517,9 @@ const server = http.createServer(async (req, res) => {
       clearTimeout(activeRaffleTimer);
       activeRaffleTimer = null;
     }
-    broadcastSSE('raffle-dismiss', {});
-    sendJson(res, 200, { ok: true });
+    activeRaffle = { status: 'idle' };
+    broadcastSSE('raffle-dismiss', { activeRaffle });
+    sendJson(res, 200, { ok: true, activeRaffle });
     return;
   }
 
@@ -512,16 +528,22 @@ const server = http.createServer(async (req, res) => {
       clearTimeout(activeRaffleTimer);
       activeRaffleTimer = null;
     }
+    activeRaffle = { status: 'idle' };
     state.winners = [];
     await persistState();
     const snapshot = getSnapshot();
     broadcastSSE('raffle', snapshot);
-    broadcastSSE('raffle-dismiss', {});
+    broadcastSSE('raffle-dismiss', { activeRaffle });
     sendJson(res, 200, snapshot);
     return;
   }
 
   if (req.method === 'POST' && pathname === '/api/reset') {
+    if (activeRaffleTimer) {
+      clearTimeout(activeRaffleTimer);
+      activeRaffleTimer = null;
+    }
+    activeRaffle = { status: 'idle' };
     state.attendees = [];
     state.winners = [];
     await persistState();
