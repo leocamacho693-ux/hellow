@@ -190,8 +190,9 @@
           <input id="lastNameInput" class="field-input" type="text" maxlength="50" required placeholder="Ej. Pérez" autocomplete="family-name">
         </div>
         <div class="field-group">
-          <label for="phoneInput">Teléfono</label>
-          <input id="phoneInput" class="field-input" type="tel" maxlength="30" required placeholder="Ej. 0414-1234567" autocomplete="tel">
+          <label for="phoneInput">Teléfono (Venezuela)</label>
+          <input id="phoneInput" class="field-input" type="tel" maxlength="20" required placeholder="Ej. 0414-1234567" autocomplete="tel">
+          <span style="font-size: 0.78rem; color: var(--text-muted);">Debe comenzar por 0412, 0414, 0424, 0416, 0426 o 0422 (o +58).</span>
         </div>
         <button class="btn btn-primary btn-register-big" id="registerBtn" type="submit">Registrar</button>
         <div class="form-error" id="formError"></div>
@@ -285,14 +286,16 @@
       const firstName = firstNameInput.value.trim();
       const lastName = lastNameInput.value.trim();
       const phone = phoneInput.value.trim();
-      const phoneDigits = phone.replace(/\D+/g, '');
+      let phoneDigits = phone.replace(/\D+/g, '');
+      if (phoneDigits.startsWith('58') && phoneDigits.length >= 12) phoneDigits = phoneDigits.slice(2);
+      if (phoneDigits.startsWith('0') && phoneDigits.length >= 11) phoneDigits = phoneDigits.slice(1);
 
       if (firstName.length < 2 || lastName.length < 2) {
         formError.textContent = 'Ingresa tu nombre y apellido válidos.';
         return;
       }
-      if (phoneDigits.length < 7) {
-        formError.textContent = 'Ingresa un número de teléfono válido (mínimo 7 dígitos).';
+      if (!/^(412|414|424|416|426|422)\d{7}$/.test(phoneDigits)) {
+        formError.textContent = 'Ingresa un teléfono venezolano válido (0412, 0414, 0424, 0416, 0426 o 0422).';
         return;
       }
 

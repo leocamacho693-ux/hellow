@@ -507,8 +507,10 @@ async function handleRequest(req, res) {
           sendJson(res, 400, { error: 'Ingresa un nombre y apellido válidos (mínimo 2 letras).' });
           return;
         }
-        if (store.normalizePhone(phone).length < 7) {
-          sendJson(res, 400, { error: 'Ingresa un número de teléfono válido (mínimo 7 dígitos).' });
+        if (!store.isValidVenezuelanPhone(phone)) {
+          sendJson(res, 400, {
+            error: 'Ingresa un teléfono venezolano válido (0412, 0414, 0424, 0416, 0426 o 0422 + 7 dígitos).',
+          });
           return;
         }
       }
