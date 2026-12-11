@@ -1,5 +1,5 @@
 const http = require('http');
-const { PORT, handleRequest, getNetworkAddresses, startSseHeartbeat } = require('./app');
+const { PORT, handleRequest, getNetworkAddresses, startSseHeartbeat } = require('./lib/app');
 
 const HOST = '0.0.0.0';
 const server = http.createServer(handleRequest);

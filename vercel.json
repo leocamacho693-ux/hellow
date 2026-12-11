@@ -2,11 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "api/index.js": {
-      "includeFiles": "{views,public}/**"
+      "includeFiles": "api/_views/**"
     }
   },
   "rewrites": [
-    { "source": "/", "destination": "/index.html" },
     { "source": "/qr", "destination": "/qr.html" },
     { "source": "/qr/", "destination": "/qr.html" },
     { "source": "/pantalla", "destination": "/pantalla.html" },
