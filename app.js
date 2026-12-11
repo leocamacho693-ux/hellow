@@ -268,26 +268,25 @@ function readJsonBody(req) {
   });
 }
 
-function serveFile(res, baseDir, filePath) {
+async function serveFile(res, baseDir, filePath) {
   const resolved = path.resolve(filePath);
   if (!resolved.startsWith(baseDir)) {
     res.writeHead(403);
     res.end('Forbidden');
     return;
   }
-  fs.readFile(resolved, (err, content) => {
-    if (err) {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Not found');
-      return;
-    }
+  try {
+    const content = await fs.promises.readFile(resolved);
     const ext = path.extname(resolved).toLowerCase();
     res.writeHead(200, {
       'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
       'Cache-Control': ext === '.html' ? 'no-store' : 'public, max-age=300',
     });
     res.end(content);
-  });
+  } catch {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Not found');
+  }
 }
 
 function csvEscape(value) {
@@ -315,23 +314,23 @@ async function handleRequest(req, res) {
   const pathname = reqUrl.pathname;
 
   if (req.method === 'GET' && pathname === '/') {
-    serveFile(res, PUBLIC_DIR, path.join(PUBLIC_DIR, 'index.html'));
+    await serveFile(res, PUBLIC_DIR, path.join(PUBLIC_DIR, 'index.html'));
     return;
   }
   if (req.method === 'GET' && (pathname === '/qr' || pathname === '/qr/')) {
-    serveFile(res, PUBLIC_DIR, path.join(PUBLIC_DIR, 'qr.html'));
+    await serveFile(res, PUBLIC_DIR, path.join(PUBLIC_DIR, 'qr.html'));
     return;
   }
   if (req.method === 'GET' && (pathname === '/pantalla' || pathname === '/pantalla/' || pathname === '/display')) {
-    serveFile(res, PUBLIC_DIR, path.join(PUBLIC_DIR, 'pantalla.html'));
+    await serveFile(res, PUBLIC_DIR, path.join(PUBLIC_DIR, 'pantalla.html'));
     return;
   }
   if (req.method === 'GET' && (pathname === '/scan' || pathname === '/scan/' || pathname === '/asistencia')) {
-    serveFile(res, PUBLIC_DIR, path.join(PUBLIC_DIR, 'scan.html'));
+    await serveFile(res, PUBLIC_DIR, path.join(PUBLIC_DIR, 'scan.html'));
     return;
   }
   if (req.method === 'GET' && (pathname === '/proyector' || pathname === '/proyector/')) {
-    serveFile(res, PUBLIC_DIR, path.join(PUBLIC_DIR, 'proyector.html'));
+    await serveFile(res, PUBLIC_DIR, path.join(PUBLIC_DIR, 'proyector.html'));
     return;
   }
   if (req.method === 'GET' && (pathname === '/admin/login' || pathname === '/admin/login/' || pathname === '/admin-login.html')) {
@@ -340,7 +339,7 @@ async function handleRequest(req, res) {
       res.end();
       return;
     }
-    serveFile(res, VIEWS_DIR, path.join(VIEWS_DIR, 'admin-login.html'));
+    await serveFile(res, VIEWS_DIR, path.join(VIEWS_DIR, 'admin-login.html'));
     return;
   }
   if (req.method === 'GET' && (pathname === '/admin' || pathname === '/admin/' || pathname === '/admin.html')) {
@@ -349,7 +348,7 @@ async function handleRequest(req, res) {
       res.end();
       return;
     }
-    serveFile(res, VIEWS_DIR, path.join(VIEWS_DIR, 'admin.html'));
+    await serveFile(res, VIEWS_DIR, path.join(VIEWS_DIR, 'admin.html'));
     return;
   }
 
@@ -450,6 +449,10 @@ async function handleRequest(req, res) {
   }
 
   if (req.method === 'GET' && pathname === '/api/events') {
+    if (store.IS_VERCEL) {
+      sendJson(res, 410, { error: 'SSE disabled on serverless, use /api/state' });
+      return;
+    }
     const isAdmin = Boolean(getAdminSession(req));
     res.writeHead(200, {
       'Content-Type': 'text/event-stream; charset=utf-8',
@@ -759,7 +762,7 @@ async function handleRequest(req, res) {
 
   if (req.method === 'GET') {
     const safePath = path.normalize(pathname).replace(/^(\.\.[/\\])+/, '');
-    serveFile(res, PUBLIC_DIR, path.join(PUBLIC_DIR, safePath));
+    await serveFile(res, PUBLIC_DIR, path.join(PUBLIC_DIR, safePath));
     return;
   }
 
