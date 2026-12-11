@@ -502,7 +502,7 @@ async function handleRequest(req, res) {
         return;
       }
 
-      if (source === 'qr-movil') {
+      if (source === 'qr-movil' || source === 'admin') {
         if (firstName.length < 2 || lastName.length < 2) {
           sendJson(res, 400, { error: 'Ingresa un nombre y apellido válidos (mínimo 2 letras).' });
           return;
