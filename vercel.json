@@ -1,7 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/", "destination": "/index.html" },
     { "source": "/qr", "destination": "/qr.html" },
     { "source": "/qr/", "destination": "/qr.html" },
     { "source": "/pantalla", "destination": "/pantalla.html" },
@@ -11,13 +10,6 @@
     { "source": "/proyector/", "destination": "/proyector.html" },
     { "source": "/scan", "destination": "/scan.html" },
     { "source": "/scan/", "destination": "/scan.html" },
-    { "source": "/asistencia", "destination": "/scan.html" },
-    { "source": "/admin", "destination": "/api/handler" },
-    { "source": "/admin/", "destination": "/api/handler" },
-    { "source": "/admin.html", "destination": "/api/handler" },
-    { "source": "/admin/login", "destination": "/api/handler" },
-    { "source": "/admin/login/", "destination": "/api/handler" },
-    { "source": "/admin-login.html", "destination": "/api/handler" },
-    { "source": "/api/(.*)", "destination": "/api/handler" }
+    { "source": "/asistencia", "destination": "/scan.html" }
   ]
 }

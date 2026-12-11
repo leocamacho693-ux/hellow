@@ -3,12 +3,12 @@ const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
 const QRCode = require('qrcode');
-const store = require('./store');
-const adminHtml = require('../api/_views/admin');
-const adminLoginHtml = require('../api/_views/admin-login');
+const store = require('./lib/store');
+const adminHtml = require('./api/_views/admin');
+const adminLoginHtml = require('./api/_views/admin-login');
 
 const PORT = Number(process.env.PORT) || 3000;
-const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+const PUBLIC_DIR = path.join(__dirname, 'public');
 
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
 const ADMIN_PASS = process.env.ADMIN_PASS || 'HelloWorld2026';
@@ -797,9 +797,43 @@ function startSseHeartbeat() {
   }, 20000).unref();
 }
 
-module.exports = {
-  PORT,
-  handleRequest,
-  getNetworkAddresses,
-  startSseHeartbeat,
-};
+async function appHandler(req, res) {
+  try {
+    await handleRequest(req, res);
+  } catch (err) {
+    console.error('Handler error:', err);
+    if (!res.headersSent) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'Error interno del servidor', detail: err.message }));
+    }
+  }
+}
+
+appHandler.PORT = PORT;
+appHandler.handleRequest = handleRequest;
+appHandler.getNetworkAddresses = getNetworkAddresses;
+appHandler.startSseHeartbeat = startSseHeartbeat;
+
+if (require.main === module) {
+  const http = require('http');
+  const HOST = '0.0.0.0';
+  const server = http.createServer(appHandler);
+  startSseHeartbeat();
+  server.listen(PORT, HOST, () => {
+    const addrs = getNetworkAddresses();
+    console.log(`\n> Hello World; Cup 2026 - Sistema de Asistencia QR`);
+    console.log(`  Local:    http://localhost:${PORT}`);
+    for (const item of addrs) {
+      console.log(`  Red (${item.name}): ${item.url}`);
+    }
+    console.log(`\n  Frontends disponibles:`);
+    console.log(`  - Panel Principal : /`);
+    console.log(`  - Panel Admin     : /admin`);
+    console.log(`  - Pantalla QR     : /qr`);
+    console.log(`  - Proyector       : /proyector`);
+    console.log(`  - Pantalla En Vivo: /pantalla`);
+    console.log(`  - Escaneo Móvil   : /scan\n`);
+  });
+}
+
+module.exports = appHandler;

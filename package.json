@@ -2,8 +2,9 @@
   "name": "hello-world-cup-2026-asistencia",
   "version": "1.0.0",
   "description": "Sistema multi-pantalla de asistencia QR en tiempo real para Hello World; Cup 2026",
+  "main": "app.js",
   "scripts": {
-    "start": "node local-server.js"
+    "start": "node app.js"
   },
   "dependencies": {
     "qrcode": "^1.5.4"
