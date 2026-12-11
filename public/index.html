@@ -260,6 +260,7 @@
     </section>
   </div>
 
+  <script src="/scripts/live-sync.js"></script>
   <script>
     const totalEl = document.getElementById('totalCount');
     const latestEl = document.getElementById('latestLabel');
@@ -286,20 +287,17 @@
       }
     }
 
-    function connectSSE() {
-      const es = new EventSource('/api/events');
-      es.onopen = () => {
-        sseStatusEl.classList.remove('offline');
-        sseStatusEl.innerHTML = '<span class="status-dot"></span><span>EN VIVO</span>';
-      };
-      es.onerror = () => {
-        sseStatusEl.classList.add('offline');
-        sseStatusEl.innerHTML = '<span class="status-dot"></span><span>RECONECTANDO...</span>';
-      };
-      es.addEventListener('init', (e) => renderSnapshot(JSON.parse(e.data)));
-      es.addEventListener('checkin', (e) => renderSnapshot(JSON.parse(e.data)));
-      es.addEventListener('update', (e) => renderSnapshot(JSON.parse(e.data)));
-      es.addEventListener('reset', (e) => renderSnapshot(JSON.parse(e.data)));
+    function startLiveSync() {
+      window.createLiveSync({
+        onStatus: (online) => {
+          sseStatusEl.classList.toggle('offline', !online);
+          sseStatusEl.innerHTML = `<span class="status-dot"></span><span>${online ? 'EN VIVO' : 'RECONECTANDO...'}</span>`;
+        },
+        onInit: renderSnapshot,
+        onCheckin: renderSnapshot,
+        onUpdate: renderSnapshot,
+        onReset: renderSnapshot,
+      });
     }
 
     simulateBtn.addEventListener('click', async () => {
@@ -336,7 +334,7 @@
     });
 
     loadNetwork();
-    connectSSE();
+    startLiveSync();
   </script>
 </body>
 </html>

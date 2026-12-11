@@ -537,6 +537,7 @@
   </div>
 
   <script src="/scripts/raffle-spinner.js"></script>
+  <script src="/scripts/live-sync.js"></script>
   <script>
     const ssePill = document.getElementById('ssePill');
     const soundBtn = document.getElementById('soundBtn');
@@ -956,32 +957,28 @@
       renderAll();
     }
 
-    function connectSSE() {
-      const es = new EventSource('/api/events');
-      es.onopen = () => {
-        ssePill.classList.remove('offline');
-        ssePill.innerHTML = '<span class="status-dot"></span><span>EN VIVO</span>';
-      };
-      es.onerror = () => {
-        ssePill.classList.add('offline');
-        ssePill.innerHTML = '<span class="status-dot"></span><span>RECONECTANDO</span>';
-      };
-      es.addEventListener('init', (e) => {
-        const data = JSON.parse(e.data);
-        applySnapshot(data);
-        if (state.winners.length > 0 && !isSpinning) {
-          showWinnerOnStage(state.winners[state.winners.length - 1]);
-        }
+    function startLiveSync() {
+      window.createLiveSync({
+        onStatus: (online) => {
+          ssePill.classList.toggle('offline', !online);
+          ssePill.innerHTML = `<span class="status-dot"></span><span>${online ? 'EN VIVO' : 'RECONECTANDO'}</span>`;
+        },
+        onInit: (data) => {
+          applySnapshot(data);
+          if (state.winners.length > 0 && !isSpinning) {
+            showWinnerOnStage(state.winners[state.winners.length - 1]);
+          }
+        },
+        onCheckin: applySnapshot,
+        onUpdate: applySnapshot,
+        onRaffle: (data) => {
+          if (!isSpinning) applySnapshot(data);
+        },
+        onReset: applySnapshot,
       });
-      es.addEventListener('checkin', (e) => applySnapshot(JSON.parse(e.data)));
-      es.addEventListener('update', (e) => applySnapshot(JSON.parse(e.data)));
-      es.addEventListener('raffle', (e) => {
-        if (!isSpinning) applySnapshot(JSON.parse(e.data));
-      });
-      es.addEventListener('reset', (e) => applySnapshot(JSON.parse(e.data)));
     }
 
-    connectSSE();
+    startLiveSync();
   </script>
 </body>
 </html>

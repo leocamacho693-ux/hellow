@@ -299,6 +299,7 @@
     </section>
   </main>
 
+  <script src="/scripts/live-sync.js"></script>
   <script>
     const qrFrame = document.getElementById('qrFrame');
     const qrUrlCaption = document.getElementById('qrUrlCaption');
@@ -331,28 +332,24 @@
       }
     }
 
-    function connectSSE() {
-      const es = new EventSource('/api/events');
-      es.onopen = () => {
-        ssePill.classList.remove('offline');
-        ssePill.innerHTML = '<span class="status-dot"></span><span>EN VIVO</span>';
-      };
-      es.onerror = () => {
-        ssePill.classList.add('offline');
-        ssePill.innerHTML = '<span class="status-dot"></span><span>OFFLINE</span>';
-      };
-      const updateTotal = (e) => {
-        const data = JSON.parse(e.data);
+    function startLiveSync() {
+      const updateTotal = (data) => {
         totalCountEl.textContent = data.total ?? 0;
       };
-      es.addEventListener('init', updateTotal);
-      es.addEventListener('checkin', updateTotal);
-      es.addEventListener('update', updateTotal);
-      es.addEventListener('reset', updateTotal);
+      window.createLiveSync({
+        onStatus: (online) => {
+          ssePill.classList.toggle('offline', !online);
+          ssePill.innerHTML = `<span class="status-dot"></span><span>${online ? 'EN VIVO' : 'OFFLINE'}</span>`;
+        },
+        onInit: updateTotal,
+        onCheckin: updateTotal,
+        onUpdate: updateTotal,
+        onReset: updateTotal,
+      });
     }
 
     initNetwork();
-    connectSSE();
+    startLiveSync();
   </script>
 </body>
 </html>

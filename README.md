@@ -17,7 +17,13 @@ Por defecto:
 - **Usuario**: `admin`
 - **Contraseña**: `HelloWorld2026`
 
-Puedes personalizarlas usando variables de entorno `ADMIN_USER` y `ADMIN_PASS` antes de ejecutar `npm start`.
+Puedes personalizarlas usando variables de entorno `ADMIN_USER` y `ADMIN_PASS` antes de ejecutar `npm start` (o en Vercel → Settings → Environment Variables).
+
+## Despliegue en Vercel
+
+1. Importa el repositorio en Vercel.
+2. En **Storage / Marketplace** dentro del proyecto en Vercel, agrega **Upstash Redis** (o **Vercel KV**) para crear automáticamente las variables `KV_REST_API_URL` y `KV_REST_API_TOKEN` (o `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN`).
+3. Opcionalmente configura `ADMIN_USER`, `ADMIN_PASS` y `SESSION_SECRET` en **Environment Variables** y haz **Redeploy**.
 
 ## Cómo ejecutar
 

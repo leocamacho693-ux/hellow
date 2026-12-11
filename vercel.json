@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{views,public}/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/", "destination": "/api/index" },
+    { "source": "/qr", "destination": "/api/index" },
+    { "source": "/qr/", "destination": "/api/index" },
+    { "source": "/pantalla", "destination": "/api/index" },
+    { "source": "/pantalla/", "destination": "/api/index" },
+    { "source": "/display", "destination": "/api/index" },
+    { "source": "/proyector", "destination": "/api/index" },
+    { "source": "/proyector/", "destination": "/api/index" },
+    { "source": "/scan", "destination": "/api/index" },
+    { "source": "/scan/", "destination": "/api/index" },
+    { "source": "/asistencia", "destination": "/api/index" },
+    { "source": "/admin", "destination": "/api/index" },
+    { "source": "/admin/", "destination": "/api/index" },
+    { "source": "/admin.html", "destination": "/api/index" },
+    { "source": "/admin/login", "destination": "/api/index" },
+    { "source": "/admin/login/", "destination": "/api/index" },
+    { "source": "/admin-login.html", "destination": "/api/index" },
+    { "source": "/api/(.*)", "destination": "/api/index" }
+  ]
+}

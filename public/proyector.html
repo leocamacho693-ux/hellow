@@ -353,6 +353,7 @@
 
   <script src="/scripts/fireworks.js"></script>
   <script src="/scripts/raffle-spinner.js"></script>
+  <script src="/scripts/live-sync.js"></script>
   <script>
     const fireworks = window.createFireworks(document.getElementById('fireworksCanvas'));
     const counterPanel = document.getElementById('counterPanel');
@@ -539,49 +540,44 @@
       } catch {}
     });
 
-    function connectSSE() {
-      const es = new EventSource('/api/events');
-      es.onopen = () => {
-        ssePill.classList.remove('offline');
-        ssePill.innerHTML = '<span class="status-dot"></span><span>EN VIVO</span>';
-      };
-      es.onerror = () => {
-        ssePill.classList.add('offline');
-        ssePill.innerHTML = '<span class="status-dot"></span><span>RECONECTANDO</span>';
-      };
-      es.addEventListener('init', (e) => {
-        const data = JSON.parse(e.data);
-        renderCounter(data, false);
-        const ar = data.activeRaffle;
-        if (ar && ar.status === 'spinning') {
-          startRaffleSpin(ar);
-        } else if (ar && ar.status === 'winner' && ar.winner) {
-          showRaffleWinner(ar.winner, false);
-        }
-      });
-      es.addEventListener('checkin', (e) => {
-        playChime();
-        renderCounter(JSON.parse(e.data), true);
-      });
-      es.addEventListener('update', (e) => renderCounter(JSON.parse(e.data), false));
-      es.addEventListener('raffle-start', (e) => startRaffleSpin(JSON.parse(e.data)));
-      es.addEventListener('raffle', (e) => {
-        const data = JSON.parse(e.data);
-        renderCounter(data, false);
-        if (data.winner) {
-          showRaffleWinner(data.winner, true);
-        } else {
+    function startLiveSync() {
+      window.createLiveSync({
+        onStatus: (online) => {
+          ssePill.classList.toggle('offline', !online);
+          ssePill.innerHTML = `<span class="status-dot"></span><span>${online ? 'EN VIVO' : 'RECONECTANDO'}</span>`;
+        },
+        onInit: (data) => {
+          renderCounter(data, false);
+          const ar = data.activeRaffle;
+          if (ar && ar.status === 'spinning') {
+            startRaffleSpin(ar);
+          } else if (ar && ar.status === 'winner' && ar.winner) {
+            showRaffleWinner(ar.winner, false);
+          }
+        },
+        onCheckin: (data) => {
+          playChime();
+          renderCounter(data, true);
+        },
+        onUpdate: (data) => renderCounter(data, false),
+        onRaffleStart: (ar) => startRaffleSpin(ar),
+        onRaffle: (data) => {
+          renderCounter(data, false);
+          if (data.winner) {
+            showRaffleWinner(data.winner, true);
+          } else {
+            showCounter();
+          }
+        },
+        onRaffleDismiss: () => showCounter(),
+        onReset: (data) => {
           showCounter();
-        }
-      });
-      es.addEventListener('raffle-dismiss', () => showCounter());
-      es.addEventListener('reset', (e) => {
-        showCounter();
-        renderCounter(JSON.parse(e.data), false);
+          renderCounter(data, false);
+        },
       });
     }
 
-    connectSSE();
+    startLiveSync();
   </script>
 </body>
 </html>
